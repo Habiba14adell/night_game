@@ -6,9 +6,16 @@ const summarySection = document.getElementById('score-summary');
 const winner = document.getElementById('overall-winner');
 const combinedPoints = document.getElementById('combined-points');
 const soundButton = document.getElementById('timer-sound');
+const calculate = document.getElementById('calculate-winner');
+const confetti = document.getElementById('confetti');
 if (soundButton) timerChime.bind(soundButton);
+let soundChosen = false;
+soundButton?.addEventListener('click', () => { soundChosen = true; });
 let finishedId;
+let latestTeams;
+let latestSignature;
 let animationFrame;
+let playbackId = 0;
 
 function showStatus(message) {
   status.hidden = !message;
@@ -16,13 +23,23 @@ function showStatus(message) {
 }
 
 function render(teams, finish = null) {
-  if (finish && finish === finishedId) return;
+  const signature = JSON.stringify(teams);
+  if (signature === latestSignature && finish === finishedId) return;
+  latestSignature = signature;
+  latestTeams = teams;
   finishedId = finish;
+  showScores(teams, Boolean(finish));
+}
+
+function showScores(teams, celebrate, soundReady) {
+  const playback = ++playbackId;
   if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
   animationFrame = undefined;
   const summary = gameNightScores.summarize(teams);
   summarySection.hidden = false;
   winner.classList.remove('celebrate');
+  confetti?.replaceChildren();
+  if (calculate) calculate.disabled = celebrate || summary.total === 0;
   const counters = [];
   const cards = teams.map(team => {
     const card = document.createElement('section');
@@ -39,10 +56,10 @@ function render(teams, finish = null) {
   });
   scores.replaceChildren(...cards);
 
-  function showCounts(progress) {
+  function showCounts(count) {
     let total = 0;
     counters.forEach((counter, index) => {
-      const points = Math.floor(teams[index].points * progress);
+      const points = Math.min(teams[index].points, count);
       counter.textContent = points;
       total += points;
     });
@@ -50,34 +67,74 @@ function render(teams, finish = null) {
   }
 
   function reveal() {
-    showCounts(1);
-    winner.textContent = summary.label;
-    if (summary.leaders.length === 1) cards[teams.indexOf(summary.leaders[0])].classList.add('is-winner');
-    if (finish) {
+    showCounts(Infinity);
+    winner.textContent = celebrate ? summary.label : 'Team totals';
+    if (celebrate && summary.leaders.length === 1) {
+      cards[teams.indexOf(summary.leaders[0])].classList.add('is-winner');
+    }
+    if (calculate) calculate.disabled = summary.total === 0;
+    if (celebrate && summary.total > 0) {
       winner.classList.add('celebrate');
-      if (soundButton) timerChime.celebrate();
+      if (soundButton) {
+        Promise.resolve(soundReady).then(() => {
+          if (playback === playbackId) timerChime.celebrate();
+        });
+      }
+      if (!reducedMotion) showConfetti();
     }
   }
 
-  if (!finish || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const highest = Math.max(0, ...teams.map(team => team.points));
+  if (!celebrate || !highest || reducedMotion) {
     reveal();
     return;
   }
   winner.textContent = 'Counting the final scores…';
-  showCounts(0);
-  const started = performance.now();
+  let count = 1;
+  showCounts(count);
+  const interval = Math.max(24, Math.min(190, 2100 / highest));
+  let lastStep = performance.now();
   function countUp(now) {
-    const progress = Math.min(1, (now - started) / 1800);
-    if (progress === 1) {
-      animationFrame = undefined;
-      reveal();
-      return;
+    if (now - lastStep >= interval) {
+      if (count >= highest) {
+        animationFrame = undefined;
+        reveal();
+        return;
+      }
+      lastStep = now;
+      showCounts(++count);
     }
-    showCounts(1 - (1 - progress) ** 2);
     animationFrame = requestAnimationFrame(countUp);
   }
   animationFrame = requestAnimationFrame(countUp);
 }
+
+function showConfetti() {
+  if (!confetti) return;
+  const colors = ['#dcfb70', '#ffb6d5', '#aa8ced', '#65cfbd', '#f8b77d'];
+  const pieces = Array.from({length: 22}, (_, index) => {
+    const piece = document.createElement('span');
+    piece.style.setProperty('--x', (index * 4.5 + 1) + '%');
+    piece.style.setProperty('--color', colors[index % colors.length]);
+    piece.style.setProperty('--delay', (index % 5) * 60 + 'ms');
+    piece.style.setProperty('--drift', (index % 2 ? 1 : -1) * (18 + index % 7 * 9) + 'px');
+    return piece;
+  });
+  confetti.replaceChildren(...pieces);
+}
+
+calculate?.addEventListener('click', () => {
+  if (!latestTeams || calculate.disabled) return;
+  let soundReady;
+  if (soundButton && !soundChosen) {
+    soundReady = timerChime.enable().then(enabled => {
+      soundButton.setAttribute('aria-pressed', String(enabled));
+      soundButton.textContent = enabled ? 'Mute sound' : 'Enable sound';
+    });
+  }
+  showScores(latestTeams, true, soundReady);
+});
 
 function joinRoom() {
   const parts = location.hash.slice(1).split('.');
