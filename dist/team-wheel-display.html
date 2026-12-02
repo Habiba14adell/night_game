@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Team Wheel · Display</title>
+  <link rel="stylesheet" href="game.css?v=6">
+  <link rel="stylesheet" href="team-wheel.css?v=2">
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js"></script>
+  <script defer src="team-wheel.js?v=3"></script>
+</head>
+<body class="team-wheel wheel-display">
+  <main>
+    <p id="room-status" role="status">Connecting to the wheel room…</p>
+    <section class="wheel-stage" id="wheel-stage" aria-label="Team Wheel">
+      <div class="wheel">
+        <span class="wheel-pointer" aria-hidden="true"></span>
+        <canvas id="wheel" width="720" height="720" aria-hidden="true"></canvas>
+        <span class="wheel-center" aria-hidden="true">◆</span>
+      </div>
+    </section>
+    <section class="results" id="results" aria-labelledby="results-title" hidden>
+      <h1 id="results-title">Your <em>teams</em></h1>
+      <div class="team-results" id="team-results"></div>
+    </section>
+  </main>
+</body>
+</html>

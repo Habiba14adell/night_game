@@ -32,7 +32,7 @@ function openRoomRelay(id, secret, isHost, receive, onStatus) {
   client.on('close', offline);
   client.on('error', offline);
   client.on('message', async (topic, payload) => {
-    if (topic !== incoming || payload.length < 29 || payload.length > 4096) return;
+    if (topic !== incoming || payload.length < 29 || payload.length > 65536) return;
     let message;
     try {
       const iv = payload.subarray(0, 12);

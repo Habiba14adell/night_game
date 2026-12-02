@@ -10,6 +10,9 @@ const colors = ['#473258', '#7863a1', '#354955', '#7a4674', '#46542c', '#565380'
 const turn = Math.PI * 2;
 let rotation = 0;
 let draft;
+let room;
+let revision = 0;
+let scene;
 
 function playerNames() {
   return input.value.split(/\r?\n/u).map(name => name.trim()).filter(Boolean);
@@ -71,6 +74,123 @@ function showTeams(teams, sizes) {
   get('results').hidden = false;
 }
 
+function spinAnimation(from, to, duration) {
+  if (duration <= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches || !wheel.animate) return null;
+  return wheel.animate(
+    [{transform: 'rotate(' + from + 'deg)'}, {transform: 'rotate(' + to + 'deg)'}],
+    {duration, easing: 'cubic-bezier(.15,.75,.2,1)'}
+  );
+}
+
+function roomStatus(text) {
+  const status = get('room-status');
+  if (status.textContent !== text) status.textContent = text;
+  status.hidden = !text;
+}
+
+function publishScene(state) {
+  scene = {type: 'wheel-state', revision: ++revision, ...state};
+  room?.send(scene);
+}
+
+function createRoom() {
+  if (!window.crypto?.randomUUID || !window.crypto.subtle) {
+    roomStatus('Open the site over HTTPS in a current browser to create a room.');
+    return;
+  }
+  const id = crypto.randomUUID();
+  const secret = crypto.randomUUID();
+  const url = new URL('team-wheel-display.html', location.href);
+  url.hash = id + '.' + secret;
+  get('display-link').value = url.href;
+  get('open-room').href = url.href;
+  get('create-room').hidden = true;
+  get('room-link').hidden = false;
+  const displays = new Map();
+  let relayReady = false;
+
+  function showStatus() {
+    if (displays.size) roomStatus('Display connected');
+    else if (relayReady) roomStatus('Room ready. Open the link on your other screen.');
+    else roomStatus('Connecting the room for other devices…');
+  }
+
+  room = openWheelRoom(id, secret, true, (message, route) => {
+    if (message?.type !== 'wheel-ready' || !wheelRoomId.test(message.id)) return;
+    displays.set(message.id, performance.now());
+    room.send(scene, route);
+    showStatus();
+  }, ready => {
+    relayReady = ready;
+    showStatus();
+  });
+  showStatus();
+  setInterval(() => {
+    const cutoff = performance.now() - 12000;
+    for (const [display, seen] of displays) {
+      if (seen < cutoff) displays.delete(display);
+    }
+    showStatus();
+  }, 3000);
+}
+
+function startWheelDisplay() {
+  drawWheel([]);
+  const parts = location.hash.slice(1).split('.');
+  if (parts.length !== 2 || parts.some(part => !wheelRoomId.test(part))) {
+    roomStatus('Open the display link from the Team Wheel host.');
+    return;
+  }
+  if (!window.crypto?.randomUUID || !window.crypto.subtle) {
+    roomStatus('Open the display link in a current browser over HTTPS.');
+    return;
+  }
+  const [id, secret] = parts;
+  const hello = {type: 'wheel-ready', id: crypto.randomUUID()};
+  let lastSeen = -Infinity;
+  let viewedRevision = 0;
+  let animation;
+  let relayReady = false;
+
+  function connectionStatus() {
+    if (performance.now() - lastSeen < 12000) return;
+    roomStatus(relayReady ? 'Waiting for the Team Wheel host…' : 'Connecting to the wheel room…');
+  }
+
+  function receive(state) {
+    if (state?.type !== 'wheel-state' || !Number.isSafeInteger(state.revision) || state.revision < viewedRevision) return;
+    lastSeen = performance.now();
+    roomStatus('');
+    if (state.revision === viewedRevision) return;
+    viewedRevision = state.revision;
+    animation?.cancel();
+    get('wheel-stage').hidden = Boolean(state.teams);
+    if (state.teams) {
+      showTeams(state.teams, state.sizes);
+      return;
+    }
+    get('results').hidden = true;
+    drawWheel(state.names);
+    wheel.style.transform = 'rotate(' + state.rotation + 'deg)';
+    if (state.spin) {
+      const {from, to, endTime, duration} = state.spin;
+      const left = Math.min(duration, endTime - Date.now());
+      const elapsed = Math.max(0, 1 - left / duration);
+      animation = spinAnimation(from + (to - from) * elapsed, to, left);
+    }
+  }
+
+  const connection = openWheelRoom(id, secret, false, receive, ready => {
+    relayReady = ready;
+    connectionStatus();
+  });
+  connection.send(hello);
+  setInterval(() => {
+    connection.send(hello);
+    connectionStatus();
+  }, 3000);
+}
+
 function clearError() {
   get('wheel-error').hidden = true;
   input.removeAttribute('aria-invalid');
@@ -96,11 +216,10 @@ function refreshSetup() {
   spinButton.textContent = 'Spin for Team 1';
   clearError();
   drawWheel(names);
+  publishScene({names, rotation});
 }
 
-input.addEventListener('input', refreshSetup);
-teamCount.addEventListener('input', refreshSetup);
-get('wheel-setup').addEventListener('submit', async event => {
+async function drawPlayer(event) {
   event.preventDefault();
   if (spinButton.disabled) return;
   clearError();
@@ -129,7 +248,8 @@ get('wheel-setup').addEventListener('submit', async event => {
   const {teams, sizes, remaining, current} = draft;
   const lastTeam = teams.length - 1;
   const pick = Math.floor(Math.random() * remaining.length);
-  drawWheel(remaining);
+  const namesOnWheel = remaining.slice();
+  drawWheel(namesOnWheel);
 
   input.disabled = teamCount.disabled = spinButton.disabled = true;
   get('wheel-status').textContent = 'Picking for Team ' + (current + 1) + '…';
@@ -138,11 +258,13 @@ get('wheel-setup').addEventListener('submit', async event => {
   const target = (270 - (pick + .5) * 360 / remaining.length + 360) % 360;
   const distance = (target - rotation + 360) % 360;
   const end = rotation + 360 * 4 + distance;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && wheel.animate) {
-    const animation = wheel.animate(
-      [{transform: 'rotate(' + rotation + 'deg)'}, {transform: 'rotate(' + end + 'deg)'}],
-      {duration: 2000, easing: 'cubic-bezier(.15,.75,.2,1)'}
-    );
+  const duration = 2000;
+  const animation = spinAnimation(rotation, end, duration);
+  if (animation) {
+    publishScene({
+      names: namesOnWheel, rotation: target,
+      spin: {from: rotation, to: end, duration, endTime: Date.now() + duration}
+    });
     await animation.finished.catch(() => {});
   }
   rotation = target;
@@ -157,10 +279,29 @@ get('wheel-setup').addEventListener('submit', async event => {
     status += ' The remaining players make up Team ' + (lastTeam + 1) + '.';
   }
   showTeams(teams, sizes);
+  publishScene(draft.complete ? {teams, sizes} : {names: namesOnWheel, rotation});
   get('wheel-status').textContent = status;
   input.disabled = teamCount.disabled = spinButton.disabled = false;
   spinButton.textContent = draft.complete ? 'Start a new draw' : 'Spin for Team ' + (draft.current + 1);
-});
+}
 
-refreshSetup();
+if (input) {
+  input.addEventListener('input', refreshSetup);
+  teamCount.addEventListener('input', refreshSetup);
+  get('wheel-setup').addEventListener('submit', drawPlayer);
+  get('create-room').addEventListener('click', createRoom);
+  get('copy-room').addEventListener('click', async () => {
+    const link = get('display-link');
+    try {
+      await navigator.clipboard.writeText(link.value);
+      get('copy-room-status').textContent = 'Link copied';
+    } catch {
+      link.select();
+      get('copy-room-status').textContent = 'Copy the selected display link.';
+    }
+  });
+  refreshSetup();
+} else {
+  startWheelDisplay();
+}
 

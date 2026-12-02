@@ -1,4 +1,7 @@
 .team-wheel h1 { margin-block: 24px; }
+.wheel-room { margin-bottom: 18px; }
+.wheel-room #room-status { margin: 0 0 10px; }
+#copy-room-status { margin-inline-start: 8px; }
 .wheel-layout { display: grid; grid-template-columns: minmax(250px, .85fr) minmax(0, 1.15fr); gap: 18px; }
 #players {
   width: 100%;
@@ -50,6 +53,12 @@
 .result-team { padding: 12px; border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
 .result-team h3 { margin: 0; color: var(--lime); }
 .result-team ul { padding-inline-start: 20px; margin: 6px 0 0; }
+.wheel-display main { min-height: 100dvh; display: grid; align-content: center; }
+.wheel-display #room-status { text-align: center; margin: 0 0 12px; }
+.wheel-display .wheel-stage { padding: 14px; border: 0; background: transparent; }
+.wheel-display .wheel { width: min(100%, 76dvh, 720px); }
+.wheel-display .results { margin: 0; }
+.wheel-display .results h1 { margin: 0 0 20px; }
 @media (max-width: 650px) {
   .wheel-layout { grid-template-columns: 1fr; }
   .wheel { width: min(100%, 320px); }

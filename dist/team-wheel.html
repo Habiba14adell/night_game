@@ -5,13 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Team Wheel · Family Games</title>
   <link rel="stylesheet" href="game.css?v=6">
-  <link rel="stylesheet" href="team-wheel.css">
-  <script defer src="team-wheel.js?v=2"></script>
+  <link rel="stylesheet" href="team-wheel.css?v=2">
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js"></script>
+  <script defer src="team-wheel.js?v=3"></script>
 </head>
 <body class="team-wheel">
   <main>
     <header><a class="brand" href="../">◆ Family Games</a></header>
     <h1>Team <em>Wheel</em></h1>
+    <section class="wheel-room" aria-labelledby="room-title">
+      <h2 id="room-title">Shared display</h2>
+      <p id="room-status" role="status">Create a room to show the draw on another screen.</p>
+      <button id="create-room" type="button">Create room</button>
+      <div id="room-link" hidden>
+        <label for="display-link">Display link</label>
+        <div class="actions"><input id="display-link" readonly><button id="copy-room" type="button">Copy link</button></div>
+        <a id="open-room" target="_blank" rel="noopener noreferrer">Open display</a>
+        <span id="copy-room-status" role="status"></span>
+      </div>
+    </section>
     <div class="wheel-layout">
       <section aria-labelledby="setup-title">
         <h2 id="setup-title">Set up your teams</h2>
