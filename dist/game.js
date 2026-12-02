@@ -108,7 +108,8 @@ function startHost() {
     const team = teams[index];
     team.score = gameNightScores.addPoints(index, delta);
     updateScores[index]();
-    broadcast();
+    if (delta > 0 && round.number && !round.stopped && currentTime() > 0) beginRound();
+    else broadcast();
   }
 
   function refresh() {
@@ -247,7 +248,7 @@ function startHost() {
     function receive(message, transport) {
       if (message?.type === 'score-tap') {
         const {team, tap} = message;
-        if (!scoringOption.checked || !Number.isInteger(team) || team < 0 || team >= teams.length ||
+        if (!scoringOption.checked || message.round !== round.number || !Number.isInteger(team) || team < 0 || team >= teams.length ||
             typeof tap !== 'string' || tap.length !== 36 || processedTaps.has(tap)) return;
         processedTaps.add(tap);
         if (processedTaps.size > 256) processedTaps.delete(processedTaps.values().next().value);
@@ -314,7 +315,7 @@ function startDisplay() {
     const score = document.createElement('strong');
     row.append(name, score);
     row.addEventListener('click', () => {
-      if (!row.disabled) send({type: 'score-tap', team: index, tap: crypto.randomUUID()});
+      if (!row.disabled) send({type: 'score-tap', round: round.number, team: index, tap: crypto.randomUUID()});
     });
     const card = { row, name, score };
     cards.push(card);

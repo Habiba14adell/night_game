@@ -30,7 +30,7 @@ Players can tap the winning team on the shared screen to award one point per rou
 
 Turn on **Use a countdown timer** for timed rounds of 1–600 seconds. If time runs out, neither team scores.
 
-Turn on **Auto-start next round** to show the next stack 5 seconds after the host awards a point or the timer expires. Start the first round manually.
+Turn on **Auto-start next round** to show the next stack 5 seconds after the timer expires. Start the first round manually.
 
 ## Team Wheel
 
@@ -51,7 +51,7 @@ Choose an English or Egyptian Arabic prompt and start the timer. Tap **Reveal pr
 
 ## Shared displays and sound
 
-All timed games offer **Auto-start next round** and optional scoring from the shared display. The host still starts the first round and can turn either option off.
+In all timed games, awarding a point during an active round starts the next round immediately. **Auto-start next round** controls whether another round starts 5 seconds after time runs out. The host starts the first round manually and can turn display scoring on or off.
 
 1. Open a game on your phone and select **Create room**.
 2. Copy the **Display link** and open it on the other screen.

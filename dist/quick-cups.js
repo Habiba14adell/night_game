@@ -66,6 +66,7 @@ function setRoomStatus(text) {
 }
 
 function startCupsHost(next) {
+  const stop = get('stop-stack');
   const difficulty = get('cups-difficulty');
   const timerOption = get('use-timer');
   const autoStart = get('auto-start');
@@ -112,6 +113,7 @@ function startCupsHost(next) {
 
   function refreshControls() {
     next.hidden = inPlay;
+    stop.hidden = !inPlay;
     difficulty.disabled = inPlay;
     timerOption.disabled = duration.disabled = inPlay;
     teams.forEach(team => { team.award.disabled = !inPlay; });
@@ -122,7 +124,7 @@ function startCupsHost(next) {
     deadline = null;
     inPlay = false;
     timedOut = expired;
-    nextAt = autoStart.checked ? performance.now() + autoRoundDelay : null;
+    nextAt = expired && autoStart.checked ? performance.now() + autoRoundDelay : null;
     timerChime.observe(round, false, timedOut);
     roundStatus.textContent = message;
     renderClock(stoppedTime);
@@ -150,11 +152,10 @@ function startCupsHost(next) {
 
   function awardPoint(team) {
     refreshTime();
-    if (!inPlay) return false;
+    if (!inPlay) return;
     team.points = gameNightScores.addPoints(team.index, 1);
     team.score.value = team.points;
-    finish(nameOf(team) + ' wins round ' + round + ' and gets 1 point.');
-    return true;
+    beginRound();
   }
 
   function updateTeamLabel(team) {
@@ -179,7 +180,7 @@ function startCupsHost(next) {
     });
     team.name.addEventListener('blur', () => { team.name.value = nameOf(team); });
     team.award.addEventListener('click', () => {
-      if (awardPoint(team)) next.focus();
+      awardPoint(team);
     });
   });
   syncTeams(gameNightScores.read());
@@ -194,13 +195,21 @@ function startCupsHost(next) {
   });
   timerOption.addEventListener('change', () => { get('duration-setting').hidden = !timerOption.checked; });
   autoStart.addEventListener('change', () => {
-    nextAt = autoStart.checked && round && !inPlay ? performance.now() + autoRoundDelay : null;
+    nextAt = autoStart.checked && timedOut ? performance.now() + autoRoundDelay : null;
     renderNextRound(nextAt);
     broadcast();
   });
   next.addEventListener('click', () => {
     if (inPlay || (timerOption.checked && !duration.reportValidity())) return;
+    if (timerOption.checked) void timerChime.enable();
     beginRound();
+    teams[0].award.focus();
+  });
+  stop.addEventListener('click', () => {
+    refreshTime();
+    if (!inPlay) return;
+    finish('Round stopped. No point awarded.');
+    next.focus();
   });
 
   function beginRound() {
@@ -215,7 +224,6 @@ function startCupsHost(next) {
     pattern = choices[Math.floor(Math.random() * choices.length)];
     get('stack-heading').textContent = 'Round ' + ++round;
     if (deadline !== null) {
-      void timerChime.enable();
       timerChime.observe(round, true, false);
     }
     get('stack-guide').textContent = 'Copy this stack with your cups.';
@@ -225,7 +233,6 @@ function startCupsHost(next) {
     roundStatus.textContent = 'Award the point to the first team to match the stack.';
     refreshControls();
     broadcast();
-    teams[0].award.focus();
   }
   setInterval(refresh, 150);
 

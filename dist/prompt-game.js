@@ -148,20 +148,19 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     }
 
     autoStart.addEventListener('change', () => {
-      nextAt = autoStart.checked && state.round && state.phase !== 'running'
+      nextAt = autoStart.checked && state.phase === 'expired'
         ? performance.now() + autoDelay : undefined;
       refresh();
     });
     displayScoring.addEventListener('change', refresh);
 
     function awardPoint(index) {
-      if (state.phase !== 'running') return false;
+      if (state.phase !== 'running') return;
       tick();
-      if (state.phase !== 'running') return false;
+      if (state.phase !== 'running') return;
       const team = state.teams[index];
       team.points = gameNightScores.addPoints(index, 1);
-      finish('scored', team.name + ' ' + action + ' and gets 1 point.');
-      return true;
+      beginRound();
     }
 
     teamIndexes.forEach(index => {
@@ -174,7 +173,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
         refresh();
       });
       award.addEventListener('click', () => {
-        if (awardPoint(index)) start.focus();
+        awardPoint(index);
       });
     });
 
