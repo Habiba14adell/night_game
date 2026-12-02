@@ -41,6 +41,7 @@ function renderStack(pattern) {
 
 function renderClock(time) {
   clock.hidden = time === null;
+  clock.dataset.urgent = String(time !== null && Math.ceil(time / 1000) < 10);
   if (time === null) return;
   const seconds = Math.ceil(time / 1000);
   clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');

@@ -39,6 +39,7 @@ a { color: var(--lime); }
 .preview { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin-top: 14px; border-radius: 12px; background: var(--bg); padding: 10px; }
 .preview b { color: var(--lime); font-size: 2.3rem; }
 #clock { color: var(--pink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#clock[data-urgent="true"], .cup-clock[data-urgent="true"] { color: #ff626c; }
 .scores { display: grid; gap: 10px; }
 .scoring-option { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; }
 .scoring-option input { width: 1.15rem; height: 1.15rem; min-height: 0; flex: none; padding: 0; margin: 0; accent-color: var(--lime); }

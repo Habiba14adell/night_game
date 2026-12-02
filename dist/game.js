@@ -29,7 +29,9 @@ function remaining(deadline) {
 
 function renderClock(ms) {
   const seconds = Math.ceil(ms / 1000);
-  get('clock').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  const clock = get('clock');
+  clock.dataset.urgent = String(seconds < 10);
+  clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
 function renderRound(round, time, nextIn = null) {
