@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Wheel · Family Games</title>
+  <link rel="stylesheet" href="game.css?v=6">
+  <link rel="stylesheet" href="team-wheel.css">
+  <script defer src="team-wheel.js"></script>
+</head>
+<body class="team-wheel">
+  <main>
+    <header><a class="brand" href="../">◆ Family Games</a></header>
+    <h1>Team <em>Wheel</em></h1>
+    <div class="wheel-layout">
+      <section aria-labelledby="setup-title">
+        <h2 id="setup-title">Set up your teams</h2>
+        <form id="wheel-setup" novalidate>
+          <label for="players">Player names</label>
+          <textarea id="players" rows="8" placeholder="One name per line" aria-describedby="player-count" dir="auto" required></textarea>
+          <p class="field-note" id="player-count">0 players</p>
+          <label for="team-count">Number of teams</label>
+          <input id="team-count" type="number" min="2" step="1" value="2" inputmode="numeric" required>
+          <p class="field-note error" id="wheel-error" role="alert" hidden></p>
+          <button type="submit" id="spin">Spin and split teams</button>
+        </form>
+      </section>
+      <section class="wheel-stage" aria-label="Spin wheel">
+        <div class="wheel">
+          <span class="wheel-pointer" aria-hidden="true"></span>
+          <canvas id="wheel" width="720" height="720" aria-hidden="true"></canvas>
+          <span class="wheel-center" aria-hidden="true">◆</span>
+        </div>
+      </section>
+    </div>
+    <p id="wheel-status" class="wheel-status" role="status"></p>
+    <section class="results" id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Your teams</h2>
+      <div class="team-results" id="team-results"></div>
+    </section>
+  </main>
+</body>
+</html>
