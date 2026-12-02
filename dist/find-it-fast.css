@@ -13,6 +13,24 @@
 .find-display .find-layout { grid-template-columns: minmax(0, 1fr); }
 .find-display .find-board { display: grid; align-content: center; min-height: min(55dvh, 450px); }
 .find-portrait { display: none; }
+.find-it-fast.find-display main {
+  display: grid;
+  grid-template-rows: auto auto minmax(min-content, 1fr);
+  gap: clamp(6px, 1.5dvh, 16px);
+  max-width: 1440px;
+  height: 100dvh;
+  padding: clamp(8px, 2.4dvh, 26px) clamp(10px, 3vw, 36px);
+}
+.find-it-fast.find-display header { padding-bottom: clamp(4px, 1dvh, 12px); gap: clamp(6px, 2vw, 14px); }
+.find-it-fast.find-display header .brand { white-space: normal; }
+.find-it-fast.find-display h1 { margin: 0; font-size: clamp(1.6rem, min(6vw, 7dvh), 4rem); }
+.find-it-fast.find-display .find-game { grid-template-rows: minmax(min-content, 1fr) auto; align-content: stretch; gap: clamp(6px, 1.5dvh, 16px); }
+.find-it-fast.find-display .find-game section { padding: clamp(8px, 2dvh, 22px); }
+.find-it-fast.find-display .find-board h2 { font-size: clamp(1.2rem, min(5vw, 7dvh), 4rem); margin: clamp(4px, 1.6dvh, 14px) 0; }
+.find-it-fast.find-display .big-clock { font-size: clamp(1.8rem, min(8vw, 11dvh), 6rem); }
+.find-it-fast.find-display .find-board { min-height: 0; align-content: stretch; }
+.find-it-fast.find-display #scores-heading { margin-bottom: clamp(4px, 1dvh, 10px); }
+.find-it-fast.find-display .display-scores .team { padding: clamp(4px, 1.25dvh, 12px); line-height: 1.2; }
 .find-display .find-board-with-portrait {
   grid-template-columns: minmax(0, 1fr) minmax(72px, 25%);
   align-items: center;
@@ -20,10 +38,25 @@
 }
 .find-display .find-portrait {
   display: block;
+  position: relative;
+  align-self: stretch;
+  min-height: min(100px, 18dvh);
+}
+.find-display .find-portrait img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-height: min(44dvh, 340px);
+  height: 100%;
   object-fit: contain;
-  border-radius: 14px;
 }
 .find-display .find-brief { overflow-wrap: anywhere; }
+.find-it-fast.find-display #score-hint { margin: 0 0 6px; }
+@media (max-height: 400px) {
+  .find-it-fast.find-display main { padding-block: 6px; gap: 6px; }
+  .find-it-fast.find-display .find-game section { padding-block: 6px; }
+  .find-it-fast.find-display h1 { font-size: 1.4rem; }
+  .find-it-fast.find-display .big-clock { line-height: 1; }
+  .find-it-fast.find-display #scores-heading,
+  .find-it-fast.find-display #score-hint { display: inline-block; margin-inline-end: 8px; font-size: .9rem; }
+}
 @media (max-width: 750px) { .find-layout { grid-template-columns: minmax(0, 1fr); } }
