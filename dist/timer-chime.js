@@ -21,19 +21,19 @@ const timerChime = (() => {
   function play() {
     const start = audio.currentTime;
     [660, 880, 1100].forEach((frequency, index) => {
-      const at = start + index * .13;
+      const at = start + index * .22;
       const note = audio.createOscillator();
       const gain = audio.createGain();
       note.type = 'sine';
       note.frequency.value = frequency;
       gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(.16, at + .025);
-      gain.gain.exponentialRampToValueAtTime(.001, at + .19);
+      gain.gain.linearRampToValueAtTime(.55, at + .025);
+      gain.gain.exponentialRampToValueAtTime(.001, at + .21);
       note.connect(gain);
       gain.connect(audio.destination);
       note.onended = () => { note.disconnect(); gain.disconnect(); };
       note.start(at);
-      note.stop(at + .2);
+      note.stop(at + .22);
     });
   }
 
