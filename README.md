@@ -39,6 +39,10 @@ The shared display shows the wheel during the draw and reveals the final teams w
 
 Choose English or Egyptian Arabic clues and set the timer. When a clue appears, the teams look for an everyday object that fits. Award one point to the first team to bring a matching object. The shared display shows the clue, countdown, and scores.
 
+## Act It Out
+
+Choose an English or Egyptian Arabic prompt and start the timer. Tap **Reveal private prompt** on the host phone and show it to the actor. The actor acts silently while their team guesses. Tap the guessing team’s button to award one point. The shared display shows the timer and scores. The prompt stays on the host phone.
+
 ## Shared displays and sound
 
 1. Open a game on your phone and select **Create room**.

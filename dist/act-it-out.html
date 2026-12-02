@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Act It Out · Family Games</title>
+  <link rel="stylesheet" href="game.css?v=8">
+  <link rel="stylesheet" href="find-it-fast.css">
+  <style>#prompt { color: var(--lime); font-size: clamp(1.35rem, 4vw, 2rem); font-weight: 750; overflow-wrap: anywhere; }</style>
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js?v=2"></script>
+  <script defer src="timer-chime.js?v=2"></script>
+  <script defer src="act-it-out.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="../">◆ Family Games</a>
+    <span id="room-status" role="status"></span>
+    <button class="secondary" id="timer-sound" type="button" aria-pressed="false" hidden>Enable sound</button>
+  </header>
+  <h1>Act It <em>Out</em></h1>
+  <div class="find-layout">
+    <section id="host" aria-label="Host controls" hidden>
+      <div class="find-setup">
+        <div><label for="language">Prompt language</label><select id="language"><option value="ar" lang="ar">مصري</option><option value="en" selected>English</option></select></div>
+        <div><label for="duration">Round timer (seconds)</label><input id="duration" type="number" min="1" max="600" step="1" value="30" required></div>
+      </div>
+      <button id="start" type="button">Start round</button>
+      <div class="host-heading">
+        <button id="reveal" class="secondary" type="button" aria-controls="prompt" aria-expanded="false" disabled>Reveal private prompt</button>
+        <p id="prompt" dir="auto" hidden></p>
+        <p>Show the prompt to the actor. They act it out silently while their team guesses.</p>
+      </div>
+      <h2 class="host-heading">Award the point</h2>
+      <div class="find-setup">
+        <div><label for="team-0">Team 1 name</label><input id="team-0" value="Team 1" dir="auto" maxlength="24"><button class="secondary award" id="award-0" type="button" disabled>Team 1 guessed it</button></div>
+        <div><label for="team-1">Team 2 name</label><input id="team-1" value="Team 2" dir="auto" maxlength="24"><button class="secondary award" id="award-1" type="button" disabled>Team 2 guessed it</button></div>
+      </div>
+      <h2 class="host-heading">Shared display</h2>
+      <button id="create" type="button">Create room</button>
+      <div id="share" hidden>
+        <label for="link">Display link</label>
+        <div class="actions"><input id="link" readonly><button id="copy" type="button">Copy link</button></div>
+        <a id="open" target="_blank" rel="noopener noreferrer">Open display</a>
+        <span id="copy-status" role="status"></span>
+      </div>
+    </section>
+    <div class="find-game">
+      <section class="find-board" aria-label="Current round">
+        <p id="round-status" role="status">Waiting to start</p>
+        <h2 id="stage-message">Ready to act?</h2>
+        <div id="clock" class="big-clock" aria-label="Time remaining" hidden></div>
+      </section>
+      <section aria-labelledby="scores-heading">
+        <h2 id="scores-heading">Team scores</h2>
+        <div class="scores display-scores">
+          <div class="team"><span id="name-0" dir="auto">Team 1</span><strong id="score-0">0</strong></div>
+          <div class="team"><span id="name-1" dir="auto">Team 2</span><strong id="score-1">0</strong></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
