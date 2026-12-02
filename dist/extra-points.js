@@ -3,7 +3,10 @@
 const container = document.getElementById('extra-teams');
 const status = document.getElementById('extra-status');
 const rows = [];
-const scoreScope = 'ground-games';
+const scoreScope = document.body.dataset.scoreScope || 'manual';
+const visibleScope = scoreScope === 'manual' ? 'overall' : scoreScope;
+const showingGroundRoom = scoreScope === 'ground-games' && Boolean(location.hash);
+let onScoresRendered;
 
 function makeRow(index) {
   const row = document.createElement('div');
@@ -16,11 +19,12 @@ function makeRow(index) {
   add.textContent = '+1';
   add.addEventListener('click', () => {
     gameNightScores.addPoints(index, 1, scoreScope);
-    const teams = gameNightScores.read(scoreScope);
+    const teams = gameNightScores.read(visibleScope);
     render(teams);
     status.textContent = teams[index].name + ' gained 1 point.';
   });
-  row.append(name, points, add);
+  row.append(name, points);
+  if (!showingGroundRoom) row.append(add);
   container.append(row);
   const entry = {row, name, points, add};
   rows.push(entry);
@@ -35,7 +39,10 @@ function render(teams) {
     row.points.textContent = team.points;
     row.add.setAttribute('aria-label', 'Add one point to ' + team.name);
   });
+  onScoresRendered?.(teams);
 }
 
-gameNightScores.subscribe(render, scoreScope);
-render(gameNightScores.read(scoreScope));
+if (!showingGroundRoom) {
+  gameNightScores.subscribe(render, visibleScope);
+  render(gameNightScores.read(visibleScope));
+}

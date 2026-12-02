@@ -110,13 +110,13 @@ function renderBreakdown(teams) {
   header.append(cell('th', 'Game', 'col'));
   teams.forEach(team => header.append(cell('th', team.name, 'col')));
   gameHead.replaceChildren(header);
-  const categories = [...gameNightScores.games, {id: 'manual', name: 'Manual adjustments'}];
+  const categories = [...gameNightScores.games, {id: 'manual', name: 'Extra Points / manual adjustments'}];
   const rows = categories.map(category => {
     const row = document.createElement('tr');
-    const groundGames = category.id === 'ground-games';
-    row.append(cell('th', groundGames ? 'Extra points (Ground Games)' : category.name, 'row'));
+    const extraPoints = category.id === 'manual';
+    row.append(cell('th', category.name, 'row'));
     gameNightScores.read(category.id).forEach((team, index) => {
-      if (groundGames) row.append(extraPointCell(team, index, category.id));
+      if (extraPoints) row.append(extraPointCell(team, index));
       else row.append(cell('td', team.points));
     });
     return row;
@@ -124,7 +124,7 @@ function renderBreakdown(teams) {
   gameBody.replaceChildren(...rows);
 }
 
-function extraPointCell(team, index, scope) {
+function extraPointCell(team, index) {
   const entry = document.createElement('td');
   const controls = document.createElement('div');
   controls.className = 'ground-points';
@@ -136,7 +136,7 @@ function extraPointCell(team, index, scope) {
   button.setAttribute('aria-label', 'Add one extra point to ' + team.name);
   button.addEventListener('click', () => {
     const restoreFocus = document.activeElement === button;
-    gameNightScores.addPoints(index, 1, scope);
+    gameNightScores.addPoints(index, 1);
     render(gameNightScores.read());
     if (restoreFocus) document.getElementById(button.id)?.focus();
   });

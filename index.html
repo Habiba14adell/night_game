@@ -173,6 +173,13 @@
     }
     .acting-icon span:first-child { top: 4%; left: 2%; --mask: #aa8ced; transform: rotate(-18deg); }
     .acting-icon span:last-child { bottom: 5%; right: 2%; --mask: var(--pink); transform: rotate(15deg); }
+    .ground-icon {
+      width: clamp(30px, 9vw, 56px);
+      aspect-ratio: 1;
+      border: 2px solid #f8b77d;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--lime) 0 16%, #472f58 17% 32%, #ffb6d5 33% 48%, #472f58 49% 64%, #f8b77d 65%);
+    }
   </style>
 </head>
 <body>
@@ -182,7 +189,7 @@
       <div class="portrait"><img src="dist/home-game-night.png?v=2" width="1448" height="1086" alt="Illustrated portrait at a game table with a spinner, dice, and red and blue stacking cups" decoding="async"></div>
     </header>
     <section class="games" aria-labelledby="games-heading">
-      <div class="games-heading"><h2 id="games-heading">Choose a game</h2><nav class="score-links" aria-label="Scoring"><a href="dist/extra-points.html">Ground Games</a><a href="dist/scoreboard.html">Scoreboard</a></nav></div>
+      <div class="games-heading"><h2 id="games-heading">Choose a game</h2><nav class="score-links" aria-label="Scoring"><a href="dist/extra-points.html">Extra Points</a><a href="dist/scoreboard.html">Scoreboard</a></nav></div>
       <ul class="game-list">
         <li>
           <a class="game game-with-icon" href="dist/stop-its-complete.html" aria-labelledby="stop-title stop-play" aria-describedby="stop-description">
@@ -232,6 +239,16 @@
               <p id="act-description">Act out a secret prompt in Egyptian Arabic or English while your team guesses.</p>
             </div>
             <span class="play" id="act-play">Play</span>
+          </a>
+        </li>
+        <li>
+          <a class="game game-with-icon" href="dist/ground-games.html" aria-labelledby="ground-title ground-play" aria-describedby="ground-description">
+            <span class="ground-icon" aria-hidden="true"></span>
+            <div>
+              <h3 id="ground-title">Ground Games</h3>
+              <p id="ground-description">Keep score while your teams play in person.</p>
+            </div>
+            <span class="play" id="ground-play">Play</span>
           </a>
         </li>
       </ul>

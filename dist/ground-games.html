@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Ground Games · Game Night No Chill</title>
+  <link rel="stylesheet" href="game.css?v=8">
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js?v=2"></script>
+  <script defer src="score-store.js?v=6"></script>
+  <script defer src="extra-points.js?v=4"></script>
+  <script defer src="ground-games-room.js"></script>
+  <style>
+    .ground-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; }
+    .extra-panel p { margin-top: 0; }
+    .extra-row { grid-template-columns: minmax(0, 1fr) auto auto; padding: 12px; }
+    .extra-row span { font-weight: 700; overflow-wrap: anywhere; }
+    .extra-row button { min-width: 56px; }
+    #extra-status { min-height: 1.5em; margin: 10px 0 0; }
+    .ground-display .ground-layout { grid-template-columns: minmax(0, 1fr); }
+    .ground-display header a[href="scoreboard.html"], .ground-display #extra-status { display: none; }
+    .ground-display .extra-row { grid-template-columns: minmax(0, 1fr) auto; font-size: clamp(1rem, 4vw, 2rem); }
+    .ground-display .extra-row strong { font-size: clamp(2rem, 8vw, 4rem); }
+    @media (max-width: 680px) { .ground-layout { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body data-score-scope="ground-games">
+<main>
+  <header><a class="brand" href="../">◆ Game Night No Chill</a><span id="ground-room-status" role="status"></span><a href="scoreboard.html" target="_blank" rel="noopener">Scoreboard</a></header>
+  <h1>Ground <em>Games</em></h1>
+  <div class="ground-layout">
+    <section id="ground-room" aria-labelledby="ground-room-heading" hidden>
+      <h2 id="ground-room-heading">Shared display</h2>
+      <p>Show Ground Games scores on another screen.</p>
+      <button id="create-ground-room" type="button">Create room</button>
+      <div id="ground-share" hidden>
+        <label for="ground-link">Display link</label>
+        <div class="actions"><input id="ground-link" readonly><button id="copy-ground-link" type="button">Copy link</button></div>
+        <a id="open-ground-display" target="_blank" rel="noopener noreferrer">Open display</a>
+        <span id="ground-copy-status" role="status"></span>
+      </div>
+    </section>
+    <section class="extra-panel" aria-labelledby="extra-heading">
+      <h2 id="extra-heading">Team scores</h2>
+      <p id="ground-guide">Tap +1 for the team that scored in an in-person game.</p>
+      <div id="extra-teams" class="scores"></div>
+      <p id="extra-status" role="status"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
