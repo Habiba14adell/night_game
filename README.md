@@ -35,6 +35,10 @@ Enter one name per line and choose the number of teams. Each spin picks one play
 
 The shared display shows the wheel during the draw and reveals the final teams when it ends. Turn on **Let players spin from the display** to allow spins from the other screen.
 
+## Find It Fast
+
+Choose English or Egyptian Arabic clues and set the timer. When a clue appears, the teams look for an everyday object that fits. Award one point to the first team to bring a matching object. The shared display shows the clue, countdown, and scores.
+
 ## Shared displays and sound
 
 1. Open a game on your phone and select **Create room**.
