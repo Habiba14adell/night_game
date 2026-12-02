@@ -39,6 +39,8 @@ a { color: var(--lime); }
 .preview b { color: var(--lime); font-size: 2.3rem; }
 #clock { color: var(--pink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .scores { display: grid; gap: 10px; }
+.scoring-option { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; }
+.scoring-option input { width: 1.15rem; height: 1.15rem; min-height: 0; flex: none; padding: 0; margin: 0; accent-color: var(--lime); }
 #add-team { margin-top: 12px; }
 .team { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 8px; border-radius: 12px; background: var(--bg); }
 .team strong { min-width: 2ch; text-align: center; color: var(--lime); font-size: 1.5rem; }
@@ -64,8 +66,12 @@ a { color: var(--lime); }
 .clues #category-ar { font-size: clamp(1rem, min(3vw, 4.5dvh), 2.5rem); }
 .big-clock { font-size: clamp(2rem, min(7vw, 10dvh), 6rem); line-height: 1.1; font-weight: 900; }
 .scoreboard h2 { margin-bottom: clamp(4px, 1dvh, 10px); }
+.scoreboard small { display: inline-block; margin-inline-start: 4px; color: var(--lime); font-size: .8rem; font-weight: 650; }
 .display-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .display-scores .team { grid-template-columns: minmax(0, 1fr) auto; padding: clamp(4px, 1.25dvh, 12px); font-size: clamp(.9rem, min(2.8vw, 4dvh), 2rem); overflow-wrap: anywhere; }
+.display-scores button.team { border: 1px solid var(--lime); color: var(--text); font-weight: inherit; text-align: start; }
+.display-scores button.team:disabled { opacity: 1; border-color: transparent; }
+.display-scores button.team:not(:disabled):hover { background: #30263d; }
 .display-scores strong { font-size: clamp(1.25rem, min(5vw, 6dvh), 3.5rem); line-height: 1.15; }
 @media (min-width: 600px) {
   .display-scores { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }

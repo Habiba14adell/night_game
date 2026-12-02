@@ -46,8 +46,8 @@ function renderRound(round, time) {
   renderClock(time);
 }
 
-function teamRow() {
-  const row = document.createElement('div');
+function teamRow(tag = 'div') {
+  const row = document.createElement(tag);
   row.className = 'team';
   get('scores').append(row);
   return row;
@@ -55,6 +55,9 @@ function teamRow() {
 
 function startHost() {
   const teams = [];
+  const updateScores = [];
+  const scoringOption = get('allow-display-scoring');
+  const processedTaps = new Set();
   const durationInput = get('duration');
   const selectedDuration = () => durationInput.validity.valid ? durationInput.valueAsNumber * 1000 : defaultDuration;
   let round = { number: 0 };
@@ -67,7 +70,10 @@ function startHost() {
   const displays = new Map();
   let lastSecond;
   const currentTime = () => !round.number ? selectedDuration() : round.stopped ? stoppedTime : remaining(deadline);
-  const snapshot = () => ({ type: 'round-state', sequence: ++sequence, round, teams, time: currentTime() });
+  const snapshot = () => ({
+    type: 'round-state', sequence: ++sequence, round, teams, time: currentTime(),
+    displayScoring: scoringOption.checked
+  });
 
   function roomStatus() {
     const count = displays.size;
@@ -84,6 +90,15 @@ function startHost() {
     const state = snapshot();
     localChannel?.postMessage(state);
     relay?.send(state);
+  }
+
+  scoringOption.addEventListener('change', broadcast);
+
+  function changeScore(index, delta) {
+    const team = teams[index];
+    team.score = Math.max(0, team.score + delta);
+    updateScores[index]();
+    broadcast();
   }
 
   function refresh() {
@@ -123,17 +138,16 @@ function startHost() {
       control.type = 'button';
       control.textContent = label;
       control.setAttribute('aria-label', (delta < 0 ? 'Subtract' : 'Add') + ' one point for team ' + (index + 1));
-      control.addEventListener('click', () => {
-        team.score = Math.max(0, team.score + delta);
-        score.textContent = team.score;
-        minus.disabled = team.score === 0;
-        broadcast();
-      });
+      control.addEventListener('click', () => changeScore(index, delta));
       return control;
     };
     const minus = button('−', -1);
     minus.className = 'secondary';
     minus.disabled = true;
+    updateScores.push(() => {
+      score.textContent = team.score;
+      minus.disabled = team.score === 0;
+    });
     row.append(name, minus, score, button('+', 1));
     return name;
   }
@@ -191,7 +205,16 @@ function startHost() {
     get('create').hidden = true;
     get('share').hidden = get('controls').hidden = false;
 
-    function joined(message, transport) {
+    function receive(message, transport) {
+      if (message?.type === 'score-tap') {
+        const {team, tap} = message;
+        if (!scoringOption.checked || !Number.isInteger(team) || team < 0 || team >= teams.length ||
+            typeof tap !== 'string' || tap.length !== 36 || processedTaps.has(tap)) return;
+        processedTaps.add(tap);
+        if (processedTaps.size > 256) processedTaps.delete(processedTaps.values().next().value);
+        changeScore(team, 1);
+        return;
+      }
       if (message?.type !== 'display-ready' || typeof message.id !== 'string' || message.id.length !== 36) return;
       displays.set(message.id, performance.now());
       transport?.send(snapshot());
@@ -201,9 +224,9 @@ function startHost() {
     localChannel = openLocalChannel(id, secret);
     if (localChannel) {
       const local = {send: state => localChannel.postMessage(state)};
-      localChannel.onmessage = ({data}) => joined(data, local);
+      localChannel.onmessage = ({data}) => receive(data, local);
     }
-    relay = openRoomRelay(id, secret, true, message => joined(message, relay), ready => {
+    relay = openRoomRelay(id, secret, true, message => receive(message, relay), ready => {
       relayReady = ready;
       roomStatus();
     });
@@ -242,13 +265,18 @@ function startDisplay() {
   const [id, secret] = parts;
   const retry = get('retry');
   const cards = [];
-  function addScoreCard() {
-    const row = teamRow();
+  function addScoreCard(index) {
+    const row = teamRow('button');
+    row.type = 'button';
+    row.disabled = true;
     const name = document.createElement('span');
     name.dir = 'auto';
     const score = document.createElement('strong');
     row.append(name, score);
-    const card = { name, score };
+    row.addEventListener('click', () => {
+      if (!row.disabled) send({type: 'score-tap', team: index, tap: crypto.randomUUID()});
+    });
+    const card = { row, name, score };
     cards.push(card);
     return card;
   }
@@ -274,11 +302,15 @@ function startDisplay() {
     setConnection('Live display');
     round = state.round;
     time = state.time;
+    const canScore = state.displayScoring === true;
+    get('tap-to-score').hidden = !canScore;
     deadline = round.number && !round.stopped ? performance.now() + time : undefined;
     state.teams.forEach((team, index) => {
-      const card = cards[index] ?? addScoreCard();
+      const card = cards[index] ?? addScoreCard(index);
       card.name.textContent = team.name;
       card.score.textContent = team.score;
+      card.row.disabled = !canScore;
+      card.row.setAttribute('aria-label', canScore ? 'Add one point for ' + team.name + ', score ' + team.score : team.name + ', score ' + team.score);
     });
     paint();
   }
@@ -289,12 +321,18 @@ function startDisplay() {
 
   function connectionStatus() {
     if (performance.now() - lastState < 12000) return;
+    get('tap-to-score').hidden = true;
+    cards.forEach(card => { card.row.disabled = true; });
     setConnection(relayReady ? 'Waiting for the host. Keep its room page open.' : 'Connecting to the room relay.');
   }
 
+  function send(message) {
+    localChannel?.postMessage(message);
+    relay?.send(message);
+  }
+
   function announce() {
-    localChannel?.postMessage(hello);
-    relay?.send(hello);
+    send(hello);
     connectionStatus();
   }
 

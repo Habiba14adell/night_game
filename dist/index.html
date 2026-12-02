@@ -2,10 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Stop! It’s Complete · Host</title>
-<link rel="stylesheet" href="game.css?v=5">
+<link rel="stylesheet" href="game.css?v=6">
 <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
 <script defer src="relay.js?v=1"></script>
-<script defer src="game.js?v=5"></script>
+<script defer src="game.js?v=6"></script>
 </head>
 <body data-page="host"><main>
 <header><span class="brand">◆ STOP!</span><span>Host controls</span></header>
@@ -31,6 +31,8 @@
 <p id="round-status" role="status">Ready to play</p>
 <div class="actions"><button id="start">Start round</button><button id="stop" class="secondary" disabled>Stop round</button></div>
 </section>
-<section><h2>Team scores</h2><div id="scores" class="scores"></div>
+<section><h2>Team scores</h2>
+<label class="scoring-option"><input id="allow-display-scoring" type="checkbox"> Let players tap to score on the display</label>
+<div id="scores" class="scores"></div>
 <button type="button" id="add-team" class="secondary">Add team</button></section>
 </div></main></body></html>
