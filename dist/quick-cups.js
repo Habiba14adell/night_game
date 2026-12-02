@@ -4,6 +4,7 @@ const get = id => document.getElementById(id);
 const stack = get('stack');
 const clock = get('cup-clock');
 const teamKeys = ['one', 'two'];
+const autoRoundDelay = 5000;
 
 const modes = {
   easy: {label: 'Easy', cups: 3, blue: 1},
@@ -51,6 +52,14 @@ function timeLeft(deadline) {
   return Math.max(0, deadline - performance.now());
 }
 
+function renderNextRound(deadline) {
+  const label = get('next-round-status');
+  label.hidden = deadline === null;
+  if (deadline === null) return;
+  const seconds = Math.ceil(timeLeft(deadline) / 1000);
+  label.textContent = seconds ? 'Next stack in ' + seconds + 's' : 'Starting next round…';
+}
+
 function setRoomStatus(text) {
   const status = get('room-status');
   if (status.textContent !== text) status.textContent = text;
@@ -59,6 +68,7 @@ function setRoomStatus(text) {
 function startCupsHost(next) {
   const difficulty = get('cups-difficulty');
   const timerOption = get('use-timer');
+  const autoStart = get('auto-start');
   const duration = get('cup-duration');
   const roundStatus = get('round-status');
   const teams = teamKeys.map((key, index) => ({
@@ -70,6 +80,7 @@ function startCupsHost(next) {
   let round = 0;
   let inPlay = false;
   let deadline = null;
+  let nextAt = null;
   let stoppedTime = null;
   let timedOut = false;
   let room;
@@ -88,6 +99,7 @@ function startCupsHost(next) {
       type: 'cups-state', revision: ++revision, pattern, round, inPlay,
       mode: roundMode ?? difficulty.value, timedOut,
       time: currentTime(), status: roundStatus.textContent,
+      nextIn: nextAt === null ? null : timeLeft(nextAt),
       teams: teams.map(team => ({name: nameOf(team), points: team.points}))
     };
   }
@@ -108,9 +120,11 @@ function startCupsHost(next) {
     deadline = null;
     inPlay = false;
     timedOut = expired;
+    nextAt = autoStart.checked ? performance.now() + autoRoundDelay : null;
     timerChime.observe(round, false, timedOut);
     roundStatus.textContent = message;
     renderClock(stoppedTime);
+    renderNextRound(nextAt);
     refreshControls();
     broadcast();
   }
@@ -120,6 +134,16 @@ function startCupsHost(next) {
     const time = currentTime();
     if (time === 0) finish('Time’s up. No point this round.', true);
     else renderClock(time);
+  }
+
+  function refresh() {
+    refreshTime();
+    if (nextAt !== null && timeLeft(nextAt) === 0) {
+      nextAt = null;
+      if (timerOption.checked && !duration.validity.valid) broadcast();
+      else beginRound();
+    }
+    renderNextRound(nextAt);
   }
 
   teams.forEach(team => {
@@ -145,8 +169,19 @@ function startCupsHost(next) {
     broadcast();
   });
   timerOption.addEventListener('change', () => { get('duration-setting').hidden = !timerOption.checked; });
+  autoStart.addEventListener('change', () => {
+    nextAt = autoStart.checked && round && !inPlay ? performance.now() + autoRoundDelay : null;
+    renderNextRound(nextAt);
+    broadcast();
+  });
   next.addEventListener('click', () => {
     if (inPlay || (timerOption.checked && !duration.reportValidity())) return;
+    beginRound();
+  });
+
+  function beginRound() {
+    nextAt = null;
+    renderNextRound(nextAt);
     inPlay = true;
     timedOut = false;
     stoppedTime = null;
@@ -167,8 +202,8 @@ function startCupsHost(next) {
     refreshControls();
     broadcast();
     teams[0].award.focus();
-  });
-  setInterval(refreshTime, 150);
+  }
+  setInterval(refresh, 150);
 
   get('create-room').addEventListener('click', () => {
     if (!window.crypto?.randomUUID || !crypto.subtle) {
@@ -228,6 +263,7 @@ function startCupsDisplay() {
   let revision = 0;
   let shownPattern;
   let deadline = null;
+  let nextAt = null;
   let relayReady = false;
   let lastSeen = -Infinity;
 
@@ -256,7 +292,9 @@ function startCupsDisplay() {
       get('score-' + key).textContent = state.teams[index].points;
     });
     deadline = state.inPlay && state.time !== null ? performance.now() + state.time : null;
+    nextAt = Number.isFinite(state.nextIn) ? performance.now() + state.nextIn : null;
     renderClock(state.time);
+    renderNextRound(nextAt);
   }
 
   const room = openDisplayRoom('quick-cups', id, secret, false, receive, ready => {
@@ -271,6 +309,7 @@ function startCupsDisplay() {
   setInterval(announce, 3000);
   setInterval(() => {
     if (deadline !== null) renderClock(timeLeft(deadline));
+    renderNextRound(nextAt);
   }, 150);
 }
 

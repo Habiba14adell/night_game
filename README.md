@@ -22,6 +22,8 @@ Give both teams the same set of red and blue stacking cups. Choose a difficulty,
 
 Turn on **Use a countdown timer** for timed rounds of 1–600 seconds. If time runs out, neither team scores.
 
+Turn on **Auto-start next round** to show the next stack 5 seconds after the host awards a point or the timer expires. Start the first round manually.
+
 ## Team Wheel
 
 Enter one name per line and choose the number of teams. Each spin picks one player.

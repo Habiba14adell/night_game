@@ -10,7 +10,7 @@
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="timer-chime.js?v=2"></script>
-  <script defer src="quick-cups.js?v=5"></script>
+  <script defer src="quick-cups.js?v=6"></script>
 </head>
 <body>
   <main>
@@ -49,6 +49,9 @@
             <input id="cup-duration" type="number" value="30" min="1" max="600" step="1" inputmode="numeric" required>
           </div>
         </div>
+        <label class="scoring-option"><input id="auto-start" type="checkbox" aria-describedby="auto-start-hint"> Auto-start next round</label>
+        <p id="auto-start-hint">Starts the next stack 5 seconds after the round ends.</p>
+        <p id="next-round-status" hidden></p>
         <button id="next-stack" type="button">Start round</button>
       </section>
       <section class="cup-scoreboard" aria-labelledby="cup-scores">
