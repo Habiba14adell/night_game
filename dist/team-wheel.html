@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Team Wheel · Family Games</title>
   <link rel="stylesheet" href="game.css?v=6">
-  <link rel="stylesheet" href="team-wheel.css?v=2">
+  <link rel="stylesheet" href="team-wheel.css?v=3">
   <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js"></script>
-  <script defer src="team-wheel.js?v=4"></script>
+  <script defer src="team-wheel.js?v=5"></script>
 </head>
 <body class="team-wheel">
   <main>
@@ -24,6 +24,7 @@
         <div class="actions"><input id="display-link" readonly><button id="copy-room" type="button">Copy link</button></div>
         <a id="open-room" target="_blank" rel="noopener noreferrer">Open display</a>
         <span id="copy-room-status" role="status"></span>
+        <label class="scoring-option"><input id="allow-display-spin" type="checkbox"> Let players spin from the display</label>
       </div>
     </section>
     <div class="wheel-layout">

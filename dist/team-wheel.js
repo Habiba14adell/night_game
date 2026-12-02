@@ -89,7 +89,11 @@ function roomStatus(text) {
 }
 
 function publishScene(state) {
-  scene = {type: 'wheel-state', revision: ++revision, ...state};
+  const displaySpin = get('allow-display-spin').checked === true;
+  const count = teamCount.valueAsNumber;
+  const canSpin = displaySpin && !state.spin && !state.teams &&
+    Number.isInteger(count) && count >= 2 && count <= playerNames().length;
+  scene = {type: 'wheel-state', ...state, revision: ++revision, displaySpin, canSpin};
   room?.send(scene);
 }
 
@@ -116,6 +120,10 @@ function createRoom() {
   }
 
   room = openWheelRoom(id, secret, true, (message, route) => {
+    if (message?.type === 'wheel-spin') {
+      if (scene.canSpin && message.revision === scene.revision && get('allow-display-spin').checked) void drawPlayer();
+      return;
+    }
     if (message?.type !== 'wheel-ready' || !wheelRoomId.test(message.id)) return;
     displays.set(message.id, performance.now());
     room.send(scene, route);
@@ -151,9 +159,13 @@ function startWheelDisplay() {
   let viewedRevision = 0;
   let animation;
   let relayReady = false;
+  const displaySpinButton = get('display-spin');
+  let canSpin = false;
+  let pendingRevision;
 
   function connectionStatus() {
     if (performance.now() - lastSeen < 12000) return;
+    displaySpinButton.disabled = true;
     roomStatus(relayReady ? 'Waiting for the Team Wheel host…' : 'Connecting to the wheel room…');
   }
 
@@ -161,8 +173,12 @@ function startWheelDisplay() {
     if (state?.type !== 'wheel-state' || !Number.isSafeInteger(state.revision) || state.revision < viewedRevision) return;
     lastSeen = performance.now();
     roomStatus('');
+    canSpin = state.canSpin === true;
+    displaySpinButton.hidden = !state.displaySpin || Boolean(state.teams);
+    displaySpinButton.disabled = !canSpin || pendingRevision === state.revision;
     if (state.revision === viewedRevision) return;
     viewedRevision = state.revision;
+    displaySpinButton.textContent = state.spin ? 'Spinning…' : 'Spin';
     animation?.cancel();
     get('wheel-stage').hidden = Boolean(state.teams);
     if (state.teams) {
@@ -183,6 +199,19 @@ function startWheelDisplay() {
   const connection = openWheelRoom(id, secret, false, receive, ready => {
     relayReady = ready;
     connectionStatus();
+  });
+  displaySpinButton.addEventListener('click', () => {
+    if (displaySpinButton.disabled || !canSpin) return;
+    const requestedRevision = viewedRevision;
+    pendingRevision = requestedRevision;
+    displaySpinButton.disabled = true;
+    connection.send({type: 'wheel-spin', revision: requestedRevision});
+    setTimeout(() => {
+      if (pendingRevision === requestedRevision) pendingRevision = undefined;
+      if (viewedRevision === requestedRevision && canSpin && performance.now() - lastSeen < 12000) {
+        displaySpinButton.disabled = false;
+      }
+    }, 2000);
   });
   connection.send(hello);
   setInterval(() => {
@@ -238,7 +267,7 @@ function updateDrawControls() {
 }
 
 async function drawPlayer(event) {
-  event.preventDefault();
+  event?.preventDefault();
   if (spinButton.disabled) return;
   clearError();
   const names = playerNames();
@@ -308,6 +337,7 @@ if (input) {
   teamCount.addEventListener('input', refreshSetup);
   get('wheel-setup').addEventListener('submit', drawPlayer);
   get('create-room').addEventListener('click', createRoom);
+  get('allow-display-spin').addEventListener('change', () => publishScene(scene));
   get('copy-room').addEventListener('click', async () => {
     const link = get('display-link');
     try {

@@ -2,6 +2,7 @@
 .wheel-room { margin-bottom: 18px; }
 .wheel-room #room-status { margin: 0 0 10px; }
 #copy-room-status { margin-inline-start: 8px; }
+.wheel-room .scoring-option { margin: 12px 0 0; }
 .wheel-layout { display: grid; grid-template-columns: minmax(250px, .85fr) minmax(0, 1.15fr); gap: 18px; }
 #players {
   width: 100%;
@@ -57,6 +58,8 @@
 .wheel-display #room-status { text-align: center; margin: 0 0 12px; }
 .wheel-display .wheel-stage { padding: 14px; border: 0; background: transparent; }
 .wheel-display .wheel { width: min(100%, 76dvh, 720px); }
+.wheel-display #display-spin { margin-top: 16px; }
+.wheel-display .wheel-stage:has(#display-spin:not([hidden])) .wheel { width: min(100%, 66dvh, 720px); }
 .wheel-display .results { margin: 0; }
 .wheel-display .results h1 { margin: 0 0 20px; }
 @media (max-width: 650px) {
