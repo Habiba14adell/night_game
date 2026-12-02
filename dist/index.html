@@ -24,6 +24,8 @@ fieldset{border:0;padding:0;margin:0 0 22px;min-width:0}legend,label{font-size:.
 .choice small{display:block;color:var(--muted);font-size:.9rem;font-weight:500}
 .choice input:checked+span{border-color:var(--lime);background:#343b27}.choice input:disabled+span{cursor:default;opacity:.7}
 .choice input:focus-visible+span,button:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.category-list{list-style:none;padding:0;margin:0 0 22px}
+.category-list li{border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--muted)}
 button,input{font:inherit}button{border:0;border-radius:12px;background:var(--lime);color:#222519;font-weight:850;padding:12px 16px;cursor:pointer;width:100%}
 button:disabled{opacity:.5;cursor:default}
 .stage{display:flex;flex-direction:column;gap:14px}
@@ -40,14 +42,15 @@ form label{display:block}form input{width:100%;min-width:0;padding:12px;color:va
 <main>
 <header><div class="brand">◆ &nbsp; STOP!</div><div class="round" id="round">Ready to play</div></header>
 <h1>Stop! <span>It’s Complete</span></h1>
-<p class="intro">Pick a category, get a letter, and think of a word before time runs out.</p>
+<p class="intro">Draw a random category and letter, then think of a word before time runs out.</p>
 <div class="layout">
 <section aria-label="Round setup">
 <fieldset id="languages"><legend>Letter language</legend><div class="options">
 <label class="choice"><input type="radio" name="language" value="en" checked><span>English</span></label>
 <label class="choice"><input type="radio" name="language" value="ar"><span lang="ar">العربية</span></label>
 </div></fieldset>
-<fieldset id="categories"><legend>Pick one category</legend><div class="options" id="category-options"></div></fieldset>
+<p id="categories">Categories in the draw</p>
+<ul class="options category-list" id="category-options" aria-labelledby="categories"></ul>
 <button id="start" type="button">Start round</button>
 </section>
 <section class="stage" aria-label="Play area">
@@ -76,11 +79,9 @@ const alphabet = {
 const duration = 30;
 const get = id => document.getElementById(id);
 const categoryOptions = get('category-options');
-categories.forEach(([english, arabic], index) => {
-  const option = document.createElement('label');
-  option.className = 'choice';
-  option.innerHTML = '<input type="radio" name="category" value="' + index + '"' +
-    (index === 0 ? ' checked' : '') + '><span>' + english + '<small lang="ar">' + arabic + '</small></span>';
+categories.forEach(([english, arabic]) => {
+  const option = document.createElement('li');
+  option.innerHTML = english + ' <span lang="ar">' + arabic + '</span>';
   categoryOptions.append(option);
 });
 
@@ -92,6 +93,12 @@ let round = 0;
 let activeRound;
 let timer;
 let previousLetter;
+let previousCategory;
+
+function draw(options, previous) {
+  const available = options.filter(option => option !== previous);
+  return available[Math.floor(Math.random() * available.length)];
+}
 
 function showTime(seconds) {
   get('clock').textContent = '0:' + String(seconds).padStart(2, '0');
@@ -102,7 +109,7 @@ function showTime(seconds) {
 function finish(text, expired = false) {
   clearInterval(timer);
   activeRound = undefined;
-  get('languages').disabled = get('categories').disabled = false;
+  get('languages').disabled = false;
   answer.disabled = submit.disabled = true;
   start.disabled = false;
   start.textContent = 'Play another round';
@@ -120,9 +127,9 @@ function updateTime() {
 
 start.addEventListener('click', () => {
   const language = document.querySelector('input[name="language"]:checked').value;
-  const category = categories[Number(document.querySelector('input[name="category"]:checked').value)];
-  const letters = [...alphabet[language]].filter(letter => letter !== previousLetter);
-  const letter = letters[Math.floor(Math.random() * letters.length)];
+  const category = draw(categories, previousCategory);
+  const letter = draw([...alphabet[language]], previousLetter);
+  previousCategory = category;
   previousLetter = letter;
   activeRound = {letter, language, deadline: performance.now() + duration * 1000};
   get('round').textContent = 'Round ' + ++round;
@@ -134,7 +141,7 @@ start.addEventListener('click', () => {
   answer.value = '';
   message.dataset.error = 'false';
   message.textContent = 'Find a word in this category that starts with ' + letter + '.';
-  get('languages').disabled = get('categories').disabled = start.disabled = true;
+  get('languages').disabled = start.disabled = true;
   answer.disabled = submit.disabled = false;
   showTime(duration);
   timer = setInterval(updateTime, 100);
