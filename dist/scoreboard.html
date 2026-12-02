@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Scoreboard · Game Night: No Chill</title>
   <link rel="stylesheet" href="game.css?v=8">
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="score-store.js"></script>
-  <script defer src="scoreboard.js"></script>
+  <script defer src="scoreboard.js?v=2"></script>
   <style>
     .totals { max-width: 650px; margin-inline: auto; }
     .totals .team { padding: 12px; }
     .totals #add-team { margin-top: 12px; }
     .score-note { margin-top: 0; }
+    .score-display { margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -23,6 +27,17 @@
     <p class="score-note">Points from games you host in this browser appear here. Use + and − to adjust the totals.</p>
     <div id="totals" class="scores"></div>
     <button id="add-team" type="button">Add team</button>
+  </section>
+  <section class="totals score-display" aria-labelledby="display-heading">
+    <h2 id="display-heading">Score display</h2>
+    <p><a href="scoreboard-display.html" target="_blank" rel="noopener">Open score-only view on this device</a></p>
+    <button id="create-display" type="button">Create display link</button>
+    <div id="display-share" hidden>
+      <p id="display-status" role="status"></p>
+      <label for="display-link">Link for another screen</label>
+      <div class="actions"><input id="display-link" readonly><button id="copy-display" type="button">Copy link</button></div>
+      <p id="copy-status" role="status"></p>
+    </div>
   </section>
 </main>
 </body>

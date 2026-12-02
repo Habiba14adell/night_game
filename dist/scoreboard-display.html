@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Scores · Game Night: No Chill</title>
+  <link rel="stylesheet" href="game.css?v=8">
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js?v=2"></script>
+  <script defer src="score-store.js"></script>
+  <script defer src="scoreboard-display.js"></script>
+  <style>
+    main { display: grid; align-content: center; min-height: 100dvh; }
+    #display-status { text-align: center; }
+    #display-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2vw, 24px); }
+    .score-card { text-align: center; overflow-wrap: anywhere; }
+    .score-card dt { font-size: clamp(1.1rem, 4vw, 2.5rem); font-weight: 700; }
+    .score-card dd { margin: 0; color: var(--lime); font-size: clamp(2.5rem, 12vw, 7rem); font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+<main>
+  <p id="display-status" role="status" hidden></p>
+  <div id="display-scores" class="scores" aria-label="Team scores"></div>
+</main>
+</body>
+</html>
