@@ -106,5 +106,15 @@ const gameNightScores = (() => {
     });
   }
 
-  return {read, rename, addTeam, addPoints, subscribe, reset, games};
+  function summarize(teams) {
+    const total = teams.reduce((sum, team) => sum + team.points, 0);
+    const highest = Math.max(0, ...teams.map(team => team.points));
+    const leaders = highest ? teams.filter(team => team.points === highest) : [];
+    const label = leaders.length === 0 ? 'No points yet' : leaders.length === 1
+      ? 'Winning team: ' + leaders[0].name + ' (' + highest + ')'
+      : 'Tied for first: ' + leaders.map(team => team.name).join(', ') + ' (' + highest + ' each)';
+    return {total, leaders, label};
+  }
+
+  return {read, rename, addTeam, addPoints, subscribe, reset, games, summarize};
 })();

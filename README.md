@@ -4,7 +4,7 @@
 
 ## Scoreboard
 
-Use **Open score-only view on this device** for a read-only score page, or select **Create display link** to show it on another screen. Keep the Scoreboard tab open to share live totals with the other device.
+Use **Open score-only view on this device** for a read-only page with team totals, combined points, and the winning team or tie. Select **Create display link** to show it on another screen and keep the Scoreboard tab open to share live totals.
 
 Open **Scoreboard** from the homepage to see the overall leader, each game’s points, and manual adjustments. The four timed games keep separate scores in the same host browser. Older shared points appear under **Manual adjustments** because they were saved without a game name. Team 1 and Team 2 play in every timed game. Team 3 and Team 4 can also score in Stop! It’s Complete or on the Scoreboard. Use **Reset scores** to clear all points while keeping the teams and their names.
 

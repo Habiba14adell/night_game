@@ -4,6 +4,7 @@ const totals = document.getElementById('totals');
 const addTeam = document.getElementById('add-team');
 const resetScores = document.getElementById('reset-scores');
 const winner = document.getElementById('overall-winner');
+const combinedPoints = document.getElementById('combined-points');
 const gameHead = document.getElementById('game-score-head');
 const gameBody = document.getElementById('game-score-body');
 const rows = [];
@@ -59,11 +60,9 @@ function render(teams) {
     row.plus.setAttribute('aria-label', 'Add one point to ' + team.name);
   });
   addTeam.disabled = teams.length >= 4;
-  const highest = Math.max(...teams.map(team => team.points));
-  const leaders = teams.filter(team => team.points === highest).map(team => team.name);
-  winner.textContent = highest === 0 ? 'No points yet' : leaders.length === 1
-    ? 'Overall leader: ' + leaders[0] + ' (' + highest + ')'
-    : 'Tied for first: ' + leaders.join(', ') + ' (' + highest + ' each)';
+  const summary = gameNightScores.summarize(teams);
+  combinedPoints.textContent = summary.total;
+  if (winner.textContent !== summary.label) winner.textContent = summary.label;
   renderBreakdown(teams);
   room?.send(snapshot(teams));
 }

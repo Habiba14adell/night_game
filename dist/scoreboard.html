@@ -8,8 +8,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
-  <script defer src="score-store.js?v=2"></script>
-  <script defer src="scoreboard.js?v=3"></script>
+  <script defer src="score-store.js?v=3"></script>
+  <script defer src="scoreboard.js?v=4"></script>
   <style>
     .totals { max-width: 650px; margin-inline: auto; }
     .totals .team { padding: 12px; }
@@ -33,6 +33,7 @@
   <section class="totals" aria-labelledby="scores-heading">
     <h2 id="scores-heading">Overall scores</h2>
     <p id="overall-winner" role="status"></p>
+    <p>Combined points <strong id="combined-points">0</strong></p>
     <p class="score-note">Overall scores combine game points and manual adjustments. Use + and − to adjust the totals.</p>
     <div id="totals" class="scores"></div>
     <div class="score-actions"><button id="add-team" type="button">Add team</button><button id="reset-scores" class="secondary" type="button">Reset scores</button></div>
