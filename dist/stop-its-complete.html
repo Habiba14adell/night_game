@@ -6,7 +6,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
 <script defer src="relay.js?v=1"></script>
 <script defer src="timer-chime.js"></script>
-<script defer src="game.js?v=7"></script>
+<script defer src="game.js?v=8"></script>
 </head>
 <body data-page="host"><main>
 <header><span class="brand">◆ STOP!</span><span>Host controls</span></header>
@@ -28,6 +28,8 @@
 <input id="duration" type="number" inputmode="numeric" value="30" min="1" max="600" step="1" required aria-describedby="timer-hint">
 <small id="timer-hint">Enter 1–600 seconds before starting a round.</small>
 </div>
+<label class="scoring-option"><input id="auto-start" type="checkbox" aria-describedby="auto-start-hint"> Auto-start next round</label>
+<small id="auto-start-hint">Starts the next round 5 seconds after time runs out.</small>
 <div class="preview"><b id="letter">—</b><div><div id="category">Category</div><span id="category-ar" lang="ar"></span></div><strong id="clock">0:30</strong></div>
 <p id="round-status" role="status">Ready to play</p>
 <div class="actions"><button id="start">Start round</button><button id="stop" class="secondary" disabled>Stop round</button></div>

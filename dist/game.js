@@ -7,6 +7,7 @@ const categories = [
 ];
 const alphabets = { en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ar: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي' };
 const defaultDuration = 30000;
+const autoRoundDelay = 5000;
 const maxTeams = 4;
 const displayPage = new URL('display.html', document.currentScript.src);
 const get = id => document.getElementById(id);
@@ -31,7 +32,7 @@ function renderClock(ms) {
   get('clock').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-function renderRound(round, time) {
+function renderRound(round, time, nextIn = null) {
   get('letter').textContent = round.letter || '—';
   get('letter').lang = round.language || 'en';
   const category = categories[round.category];
@@ -41,6 +42,9 @@ function renderRound(round, time) {
   if (round.number) {
     const status = round.stopped ? 'Round stopped' : time ? 'In play' : 'Time’s up';
     label = 'Round ' + round.number + ' · ' + status;
+    if (nextIn !== null) label += nextIn > 0
+      ? ' · Next round in ' + Math.ceil(nextIn / 1000) + 's'
+      : ' · Starting next round…';
   }
   if (get('round-status').textContent !== label) get('round-status').textContent = label;
   renderClock(time);
@@ -59,6 +63,7 @@ function startHost() {
   const scoringOption = get('allow-display-scoring');
   const processedTaps = new Set();
   const durationInput = get('duration');
+  const autoStart = get('auto-start');
   const selectedDuration = () => durationInput.validity.valid ? durationInput.valueAsNumber * 1000 : defaultDuration;
   let round = { number: 0 };
   let deadline = 0;
@@ -69,10 +74,13 @@ function startHost() {
   let sequence = 0;
   const displays = new Map();
   let lastSecond;
+  let nextAt;
+  let lastNextSecond;
   const currentTime = () => !round.number ? selectedDuration() : round.stopped ? stoppedTime : remaining(deadline);
+  const nextRoundIn = () => nextAt === undefined ? null : remaining(nextAt);
   const snapshot = () => ({
     type: 'round-state', sequence: ++sequence, round, teams, time: currentTime(),
-    displayScoring: scoringOption.checked
+    displayScoring: scoringOption.checked, nextIn: nextRoundIn()
   });
 
   function roomStatus() {
@@ -104,14 +112,27 @@ function startHost() {
   function refresh() {
     const time = currentTime();
     const running = !!round.number && !round.stopped && time > 0;
-    timerChime.observe(round.number, running, !!round.number && !round.stopped && time === 0);
+    const expired = !!round.number && !round.stopped && time === 0;
+    timerChime.observe(round.number, running, expired);
+    if (expired && autoStart.checked && durationInput.validity.valid) {
+      nextAt ??= performance.now() + autoRoundDelay;
+      if (nextRoundIn() === 0) {
+        beginRound();
+        return;
+      }
+    } else {
+      nextAt = undefined;
+    }
+    const nextIn = nextRoundIn();
+    const nextSecond = nextIn === null ? null : Math.ceil(nextIn / 1000);
     const second = Math.ceil(time / 1000);
-    renderRound(round, time);
+    renderRound(round, time, nextIn);
     durationInput.disabled = get('language').disabled = running;
     get('start').disabled = running || !durationInput.validity.valid;
     get('stop').disabled = !running;
-    if (second !== lastSecond) {
+    if (second !== lastSecond || nextSecond !== lastNextSecond) {
       lastSecond = second;
+      lastNextSecond = nextSecond;
       broadcast();
     }
   }
@@ -168,10 +189,15 @@ function startHost() {
   });
 
   durationInput.addEventListener('input', refresh);
+  autoStart.addEventListener('change', refresh);
 
   get('start').addEventListener('click', () => {
     if (!durationInput.validity.valid || (round.number && !round.stopped && currentTime() > 0)) return;
     void timerChime.enable();
+    beginRound();
+  });
+
+  function beginRound() {
     const language = get('language').value;
     round = {
       number: round.number + 1,
@@ -183,7 +209,7 @@ function startHost() {
     deadline = performance.now() + selectedDuration();
     lastSecond = undefined;
     refresh();
-  });
+  }
 
   get('stop').addEventListener('click', () => {
     stoppedTime = currentTime();
@@ -286,6 +312,7 @@ function startDisplay() {
   let round;
   let time = defaultDuration;
   let deadline;
+  let nextDeadline;
   let lastSequence = 0;
   let lastState = -Infinity;
   let relayReady = false;
@@ -310,6 +337,7 @@ function startDisplay() {
     const canScore = state.displayScoring === true;
     get('tap-to-score').hidden = !canScore;
     deadline = round.number && !round.stopped ? performance.now() + time : undefined;
+    nextDeadline = Number.isFinite(state.nextIn) ? performance.now() + state.nextIn : undefined;
     state.teams.forEach((team, index) => {
       const card = cards[index] ?? addScoreCard(index);
       card.name.textContent = team.name;
@@ -321,7 +349,8 @@ function startDisplay() {
   }
 
   function paint() {
-    if (round) renderRound(round, deadline === undefined ? time : remaining(deadline));
+    if (round) renderRound(round, deadline === undefined ? time : remaining(deadline),
+      nextDeadline === undefined ? null : remaining(nextDeadline));
   }
 
   function connectionStatus() {
