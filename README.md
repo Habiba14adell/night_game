@@ -4,6 +4,8 @@
 
 ## Scoreboard
 
+Open **Extra Points** and tap **+1** beside a team to record points from in-person games. These count toward the overall score and appear under **Manual adjustments**.
+
 The score display shows zero for every team until you press **Finish race** on the Scoreboard. The display then counts up team totals and reveals the winner with confetti. **Calculate winner** replays the reveal. Tap **Enable sound** on the display before finishing to hear the fanfare.
 
 Use **Open score-only view on this device** for a read-only page with team totals, combined points, and the winning team or tie. Select **Create display link** to show it on another screen and keep the Scoreboard tab open to share live totals.

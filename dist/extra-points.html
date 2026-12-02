@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extra Points · Game Night No Chill</title>
+  <link rel="stylesheet" href="game.css?v=8">
+  <script defer src="score-store.js?v=5"></script>
+  <script defer src="extra-points.js"></script>
+  <style>
+    .extra-panel { max-width: 650px; margin-inline: auto; }
+    .extra-panel p { margin-top: 0; }
+    .extra-row { grid-template-columns: minmax(0, 1fr) auto auto; padding: 12px; }
+    .extra-row span { font-weight: 700; overflow-wrap: anywhere; }
+    .extra-row button { min-width: 56px; }
+    #extra-status { min-height: 1.5em; margin: 10px 0 0; }
+  </style>
+</head>
+<body>
+<main>
+  <header><a class="brand" href="../">◆ Game Night No Chill</a><a href="scoreboard.html">Scoreboard</a></header>
+  <h1>Extra <em>Points</em></h1>
+  <section class="extra-panel" aria-labelledby="extra-heading">
+    <h2 id="extra-heading">Add a point</h2>
+    <p>Tap +1 for the team that scored in an in-person game. The numbers below are overall totals.</p>
+    <div id="extra-teams" class="scores"></div>
+    <p id="extra-status" role="status"></p>
+  </section>
+</main>
+</body>
+</html>
