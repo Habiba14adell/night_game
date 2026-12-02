@@ -117,6 +117,59 @@
     .cups-icon span:first-child { grid-column: 2 / 4; }
     .cups-icon span:nth-child(2) { grid-column: 1 / 3; background: #6589fb; }
     .cups-icon span:nth-child(3) { grid-column: 3 / 5; }
+    .letter-icon, .search-icon, .acting-icon {
+      position: relative;
+      width: clamp(30px, 9vw, 56px);
+      aspect-ratio: 1;
+    }
+    .letter-icon span {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 57%;
+      aspect-ratio: 1;
+      border-radius: 22%;
+      color: #252032;
+      font-size: clamp(.72rem, 2.6vw, 1.25rem);
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 2px 3px #100a1966;
+    }
+    .letter-icon span:first-child { top: 8%; left: 3%; background: var(--lime); transform: rotate(-12deg); }
+    .letter-icon span:last-child { bottom: 8%; right: 3%; background: var(--pink); transform: rotate(12deg); }
+    .search-icon::before, .search-icon::after { content: ""; position: absolute; border-radius: 999px; }
+    .search-icon::before {
+      z-index: 1;
+      inset: 4% 28% 28% 4%;
+      border: clamp(3px, .8vw, 5px) solid #65cfbd;
+      background: radial-gradient(circle at 35% 33%, #9de5da 0 11%, #35545a 14% 100%);
+    }
+    .search-icon::after {
+      width: 43%;
+      height: 17%;
+      right: 0;
+      bottom: 15%;
+      transform: rotate(45deg);
+      background: #aa8ced;
+    }
+    .acting-icon span {
+      position: absolute;
+      width: 58%;
+      height: 66%;
+      border-radius: 16% 16% 55% 55%;
+      background: radial-gradient(circle at 31% 36%, #382441 0 8%, transparent 10%),
+                  radial-gradient(circle at 69% 36%, #382441 0 8%, transparent 10%), var(--mask);
+      box-shadow: 0 2px 3px #100a1966;
+    }
+    .acting-icon span::after {
+      content: "";
+      position: absolute;
+      inset: 52% 27% 23%;
+      border-bottom: 2px solid #382441;
+      border-radius: 50%;
+    }
+    .acting-icon span:first-child { top: 4%; left: 2%; --mask: #aa8ced; transform: rotate(-18deg); }
+    .acting-icon span:last-child { bottom: 5%; right: 2%; --mask: var(--pink); transform: rotate(15deg); }
   </style>
 </head>
 <body>
@@ -129,7 +182,8 @@
       <h2 id="games-heading">Choose a game</h2>
       <ul class="game-list">
         <li>
-          <a class="game" href="dist/stop-its-complete.html" aria-labelledby="stop-title stop-play" aria-describedby="stop-description">
+          <a class="game game-with-icon" href="dist/stop-its-complete.html" aria-labelledby="stop-title stop-play" aria-describedby="stop-description">
+            <span class="letter-icon" aria-hidden="true"><span>A</span><span lang="ar">ب</span></span>
             <div>
               <h3 id="stop-title">Stop! It’s Complete</h3>
               <p id="stop-description">Pick a language and race the timer to find a word for the letter and category.</p>
@@ -158,7 +212,8 @@
           </a>
         </li>
         <li>
-          <a class="game" href="dist/find-it-fast.html" aria-labelledby="find-title find-play" aria-describedby="find-description">
+          <a class="game game-with-icon" href="dist/find-it-fast.html" aria-labelledby="find-title find-play" aria-describedby="find-description">
+            <span class="search-icon" aria-hidden="true"></span>
             <div>
               <h3 id="find-title">Find It Fast</h3>
               <p id="find-description">Race to find an everyday object that fits the clue in Egyptian Arabic or English.</p>
@@ -167,7 +222,8 @@
           </a>
         </li>
         <li>
-          <a class="game" href="dist/act-it-out.html" aria-labelledby="act-title act-play" aria-describedby="act-description">
+          <a class="game game-with-icon" href="dist/act-it-out.html" aria-labelledby="act-title act-play" aria-describedby="act-description">
+            <span class="acting-icon" aria-hidden="true"><span></span><span></span></span>
             <div>
               <h3 id="act-title">Act It Out</h3>
               <p id="act-description">Act out a secret prompt in Egyptian Arabic or English while your team guesses.</p>
