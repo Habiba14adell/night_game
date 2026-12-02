@@ -14,7 +14,7 @@ Turn on **Auto-start next round** to start a new round 5 seconds after time runs
 
 Give both teams the same set of red and blue stacking cups. Choose a difficulty, press **Start round**, and race to copy the pattern. Tap the winning team’s **Finished first** button to award one point.
 
-Turn on **Let players score from the display** to let players tap the winning team on the shared screen. Only one point can be awarded per round.
+Players can tap the winning team on the shared screen to award one point per round. **Let players score from the display** is on by default. The host can turn it off under **Team scores**.
 
 | Difficulty | Cups per team |
 | --- | --- |
