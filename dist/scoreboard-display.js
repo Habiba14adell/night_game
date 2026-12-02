@@ -39,7 +39,7 @@ function showScores(teams, celebrate, soundReady) {
   summarySection.hidden = false;
   winner.classList.remove('celebrate');
   confetti?.replaceChildren();
-  if (calculate) calculate.disabled = celebrate || summary.total === 0;
+  if (calculate) calculate.disabled = true;
   const counters = [];
   const cards = teams.map(team => {
     const card = document.createElement('section');
@@ -67,12 +67,12 @@ function showScores(teams, celebrate, soundReady) {
   }
 
   function reveal() {
-    showCounts(Infinity);
-    winner.textContent = celebrate ? summary.label : 'Team totals';
+    showCounts(celebrate ? Infinity : 0);
+    winner.textContent = celebrate ? summary.label : 'Waiting for the race to finish';
     if (celebrate && summary.leaders.length === 1) {
       cards[teams.indexOf(summary.leaders[0])].classList.add('is-winner');
     }
-    if (calculate) calculate.disabled = summary.total === 0;
+    if (calculate) calculate.disabled = !celebrate || summary.total === 0;
     if (celebrate && summary.total > 0) {
       winner.classList.add('celebrate');
       if (soundButton) {
@@ -125,7 +125,7 @@ function showConfetti() {
 }
 
 calculate?.addEventListener('click', () => {
-  if (!latestTeams || calculate.disabled) return;
+  if (!latestTeams || !finishedId || calculate.disabled) return;
   let soundReady;
   if (soundButton && !soundChosen) {
     soundReady = timerChime.enable().then(enabled => {

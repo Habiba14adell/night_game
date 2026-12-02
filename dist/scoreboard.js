@@ -14,7 +14,9 @@ let room;
 let revision = 0;
 
 function snapshot(teams) {
-  return {type: 'scoreboard-state', revision: ++revision, teams, finish: gameNightScores.finishedRace?.(teams)};
+  const finish = gameNightScores.finishedRace?.(teams);
+  const visibleTeams = finish ? teams : teams.map(team => ({name: team.name, points: 0}));
+  return {type: 'scoreboard-state', revision: ++revision, teams: visibleTeams, finish};
 }
 
 function makeRow(index) {

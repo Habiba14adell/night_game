@@ -4,7 +4,7 @@
 
 ## Scoreboard
 
-Press **Finish race** on the Scoreboard or **Calculate winner** on the score display to count up team totals and reveal the winner with confetti. Tap **Enable sound** on the display before finishing from the Scoreboard to hear the fanfare there.
+The score display shows zero for every team until you press **Finish race** on the Scoreboard. The display then counts up team totals and reveals the winner with confetti. **Calculate winner** replays the reveal. Tap **Enable sound** on the display before finishing to hear the fanfare.
 
 Use **Open score-only view on this device** for a read-only page with team totals, combined points, and the winning team or tie. Select **Create display link** to show it on another screen and keep the Scoreboard tab open to share live totals.
 
