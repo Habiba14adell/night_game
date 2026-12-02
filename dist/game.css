@@ -28,6 +28,8 @@ button:disabled { opacity: .45; cursor: default; }
 .secondary { background: #392f46; color: var(--text); }
 input, select { min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
 label { display: block; font-weight: 700; margin-bottom: 6px; }
+.timer-setting { margin-top: 14px; }
+.timer-setting small { color: var(--muted); }
 a { color: var(--lime); }
 :focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 .actions { display: flex; gap: 8px; margin-bottom: 8px; }

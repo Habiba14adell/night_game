@@ -6,7 +6,8 @@ const categories = [
   ['Food', 'أكل'], ['City', 'مدينة']
 ];
 const alphabets = { en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ar: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي' };
-const duration = 30000;
+const defaultDuration = 30000;
+const displayPage = new URL('display.html', document.currentScript.src);
 const get = id => document.getElementById(id);
 const setConnection = message => { get('connection').textContent = message; };
 
@@ -21,7 +22,7 @@ function remaining(deadline) {
 
 function renderClock(ms) {
   const seconds = Math.ceil(ms / 1000);
-  get('clock').textContent = '0:' + String(seconds).padStart(2, '0');
+  get('clock').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
 function renderRound(round, time) {
@@ -49,13 +50,15 @@ function teamRow() {
 function startHost() {
   const teams = [{ name: 'Team 1', score: 0 }, { name: 'Team 2', score: 0 }];
   const displays = new Set();
+  const durationInput = get('duration');
+  const selectedDuration = () => durationInput.validity.valid ? durationInput.valueAsNumber * 1000 : defaultDuration;
   let round = { number: 0 };
   let deadline = 0;
   let stoppedTime = 0;
   let room;
   let roomReady = false;
   let lastSecond;
-  const currentTime = () => !round.number ? duration : round.stopped ? stoppedTime : remaining(deadline);
+  const currentTime = () => !round.number ? selectedDuration() : round.stopped ? stoppedTime : remaining(deadline);
   const snapshot = () => ({ type: 'round-state', round, teams, time: currentTime() });
 
   function roomStatus() {
@@ -89,7 +92,8 @@ function startHost() {
     const running = !!round.number && !round.stopped && time > 0;
     const second = Math.ceil(time / 1000);
     renderRound(round, time);
-    get('start').disabled = get('language').disabled = running;
+    durationInput.disabled = get('language').disabled = running;
+    get('start').disabled = running || !durationInput.validity.valid;
     get('stop').disabled = !running;
     if (second !== lastSecond) {
       lastSecond = second;
@@ -130,8 +134,10 @@ function startHost() {
     row.append(name, minus, score, button('+', 1));
   });
 
+  durationInput.addEventListener('input', refresh);
+
   get('start').addEventListener('click', () => {
-    if (round.number && !round.stopped && currentTime() > 0) return;
+    if (!durationInput.validity.valid || (round.number && !round.stopped && currentTime() > 0)) return;
     const language = get('language').value;
     round = {
       number: round.number + 1,
@@ -140,7 +146,7 @@ function startHost() {
       category: draw(categories.keys(), round.category),
       stopped: false
     };
-    deadline = performance.now() + duration;
+    deadline = performance.now() + selectedDuration();
     lastSecond = undefined;
     refresh();
   });
@@ -181,7 +187,7 @@ function startHost() {
       if (room !== peer) return;
       clearTimeout(startup);
       roomReady = true;
-      const url = new URL('display.html', location.href);
+      const url = new URL(displayPage);
       url.hash = id + '.' + secret;
       get('link').value = url.href;
       get('open-display').href = url.href;
@@ -264,7 +270,7 @@ function startDisplay() {
   let peer;
   let timeout;
   let round;
-  let time = duration;
+  let time = defaultDuration;
   let deadline;
 
   function paint() {

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stop! It’s Complete · Display</title>
+  <script>
+    const display = new URL('dist/display.html', location.href);
+    display.hash = location.hash;
+    location.replace(display.href);
+  </script>
+</head>
+<body>
+  <p>Opening your room display requires JavaScript.</p>
+</body>
+</html>
