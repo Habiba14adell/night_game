@@ -6,6 +6,8 @@
 
 Choose **Ground Games** from the game menu and tap **+1** beside a team to record points from in-person games. Use **Create room** to show Ground Games scores on another screen. Open **Extra Points** to add a manual point and see overall totals. Each category has its own row on the Scoreboard, and points from both count toward the overall score.
 
+To play structured rounds in **Ground Games**, use **Start round**, **Stop round**, or **Restart round**. Turn on the countdown for timed rounds. You can also enable automatic rounds after time runs out or let players score from the shared display.
+
 The score display shows zero for every team until you press **Finish race** on the Scoreboard. The display then counts up team totals and reveals the winner with confetti. Tap **Enable sound** on the display before finishing to hear drums and a heartbeat during the count, followed by the winner music.
 
 Use **Open score-only view on this device** for a read-only page with team totals, combined points, and the winning team or tie. Select **Create display link** to show it on another screen and keep the Scoreboard tab open to share live totals.

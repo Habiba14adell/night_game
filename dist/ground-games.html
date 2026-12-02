@@ -10,8 +10,9 @@
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="score-store.js?v=6"></script>
-  <script defer src="extra-points.js?v=4"></script>
-  <script defer src="ground-games-room.js"></script>
+  <script defer src="timer-chime.js?v=3"></script>
+  <script defer src="extra-points.js?v=5"></script>
+  <script defer src="ground-games-room.js?v=2"></script>
   <style>
     .ground-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; }
     .extra-panel p { margin-top: 0; }
@@ -21,14 +22,18 @@
     #extra-status { min-height: 1.5em; margin: 10px 0 0; }
     .ground-display .ground-layout { grid-template-columns: minmax(0, 1fr); }
     .ground-display header a[href="scoreboard.html"], .ground-display #extra-status { display: none; }
-    .ground-display .extra-row { grid-template-columns: minmax(0, 1fr) auto; font-size: clamp(1rem, 4vw, 2rem); }
+    .ground-display .extra-row { grid-template-columns: minmax(0, 1fr) auto auto; font-size: clamp(1rem, 4vw, 2rem); }
     .ground-display .extra-row strong { font-size: clamp(2rem, 8vw, 4rem); }
+    .ground-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
+    #ground-settings { margin-top: 18px; }
+    #ground-duration-setting { margin-bottom: 12px; }
+    #ground-round-status { margin-bottom: 4px; }
     @media (max-width: 680px) { .ground-layout { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
 <body data-score-scope="ground-games">
 <main>
-  <header><a class="brand" href="../">◆ Game Night No Chill</a><span id="ground-room-status" role="status"></span><a href="scoreboard.html" target="_blank" rel="noopener">Scoreboard</a></header>
+  <header><a class="brand" href="../">◆ Game Night No Chill</a><span id="ground-room-status" role="status"></span><a href="scoreboard.html" target="_blank" rel="noopener">Scoreboard</a><button id="timer-sound" class="secondary" type="button" aria-pressed="false" hidden>Enable sound</button></header>
   <h1>Ground <em>Games</em></h1>
   <div class="ground-layout">
     <section id="ground-room" aria-labelledby="ground-room-heading" hidden>
@@ -41,10 +46,20 @@
         <a id="open-ground-display" target="_blank" rel="noopener noreferrer">Open display</a>
         <span id="ground-copy-status" role="status"></span>
       </div>
+      <div id="ground-settings">
+        <h2>Round options</h2>
+        <label class="scoring-option"><input id="ground-timer" type="checkbox"> Use a countdown timer</label>
+        <div id="ground-duration-setting" hidden><label for="ground-duration">Round timer (seconds)</label><input id="ground-duration" type="number" min="1" max="600" step="1" value="30" required></div>
+        <label class="scoring-option"><input id="ground-auto" type="checkbox"> Auto-start 5 seconds after time runs out</label>
+        <label class="scoring-option"><input id="ground-allow-score" type="checkbox"> Let players score from the display</label>
+        <div class="ground-controls"><button id="ground-start" type="button">Start round</button><button id="ground-stop" class="secondary" type="button" disabled>Stop round</button><button id="ground-restart" class="secondary" type="button" disabled>Restart round</button></div>
+      </div>
     </section>
     <section class="extra-panel" aria-labelledby="extra-heading">
       <h2 id="extra-heading">Team scores</h2>
       <p id="ground-guide">Tap +1 for the team that scored in an in-person game.</p>
+      <p id="ground-round-status" role="status" hidden></p>
+      <p id="clock" class="big-clock" aria-label="Time remaining" hidden></p>
       <div id="extra-teams" class="scores"></div>
       <p id="extra-status" role="status"></p>
     </section>

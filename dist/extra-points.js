@@ -7,6 +7,7 @@ const scoreScope = document.body.dataset.scoreScope || 'manual';
 const visibleScope = scoreScope === 'manual' ? 'overall' : scoreScope;
 const showingGroundRoom = scoreScope === 'ground-games' && Boolean(location.hash);
 let onScoresRendered;
+let onScoreRequested;
 
 function makeRow(index) {
   const row = document.createElement('div');
@@ -18,13 +19,18 @@ function makeRow(index) {
   add.type = 'button';
   add.textContent = '+1';
   add.addEventListener('click', () => {
+    if (add.disabled) return;
+    if (onScoreRequested) {
+      onScoreRequested(index);
+      return;
+    }
     gameNightScores.addPoints(index, 1, scoreScope);
     const teams = gameNightScores.read(visibleScope);
     render(teams);
     status.textContent = teams[index].name + ' gained 1 point.';
   });
-  row.append(name, points);
-  if (!showingGroundRoom) row.append(add);
+  row.append(name, points, add);
+  add.hidden = showingGroundRoom;
   container.append(row);
   const entry = {row, name, points, add};
   rows.push(entry);
