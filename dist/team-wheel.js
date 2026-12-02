@@ -11,6 +11,8 @@ const colors = ['#473258', '#7863a1', '#354955', '#7a4674', '#46542c', '#565380'
 const turn = Math.PI * 2;
 let rotation = 0;
 let draft;
+let activeAnimation;
+let paused = false;
 let room;
 let revision = 0;
 let scene;
@@ -92,9 +94,9 @@ function roomStatus(text) {
 function publishScene(state) {
   const displaySpin = get('allow-display-spin').checked === true;
   const count = teamCount.valueAsNumber;
-  const canSpin = displaySpin && !state.spin && !state.teams &&
+  const canSpin = displaySpin && !paused && !state.spin && !state.teams &&
     Number.isInteger(count) && count >= 2 && count <= playerNames().length;
-  scene = {type: 'wheel-state', ...state, revision: ++revision, displaySpin, canSpin};
+  scene = {type: 'wheel-state', ...state, revision: ++revision, displaySpin, canSpin, paused};
   room?.send(scene);
 }
 
@@ -173,7 +175,7 @@ function startWheelDisplay() {
   function receive(state) {
     if (state?.type !== 'wheel-state' || !Number.isSafeInteger(state.revision) || state.revision < viewedRevision) return;
     lastSeen = performance.now();
-    roomStatus('');
+    roomStatus(state.paused ? 'Draw stopped' : '');
     canSpin = state.canSpin === true;
     displaySpinButton.hidden = !state.displaySpin || Boolean(state.teams);
     displaySpinButton.disabled = !canSpin || pendingRevision === state.revision;
@@ -236,6 +238,11 @@ function showError(field, message) {
 }
 
 function refreshSetup() {
+  activeAnimation?.cancel();
+  activeAnimation = undefined;
+  paused = false;
+  rotation = 0;
+  wheel.style.transform = 'rotate(0deg)';
   draft = undefined;
   const names = playerNames();
   get('player-count').textContent = names.length + (names.length === 1 ? ' player' : ' players');
@@ -251,6 +258,12 @@ function refreshSetup() {
 
 function updateDrawControls() {
   const progress = get('draw-progress');
+  const stop = get('stop-draw');
+  stop.disabled = !draft || draft.complete;
+  stop.textContent = paused ? 'Resume draw' : 'Stop draw';
+  get('restart-draw').disabled = !draft;
+  input.disabled = teamCount.disabled = pickOrder.disabled = Boolean(activeAnimation);
+  spinButton.disabled = Boolean(activeAnimation) || paused;
   if (!draft) {
     spinButton.textContent = 'Pick one player for Team 1';
     progress.textContent = pickOrder.value === 'alternate'
@@ -266,7 +279,8 @@ function updateDrawControls() {
   const team = draft.current + 1;
   const spots = draft.sizes[draft.current] - draft.teams[draft.current].length;
   spinButton.textContent = 'Pick one player for Team ' + team;
-  progress.textContent = 'Team ' + team + ' needs ' + spots + (spots === 1 ? ' more player.' : ' more players.');
+  progress.textContent = paused ? 'Resume the draw to keep picking players.'
+    : 'Team ' + team + ' needs ' + spots + (spots === 1 ? ' more player.' : ' more players.');
 }
 
 async function drawPlayer(event) {
@@ -302,7 +316,6 @@ async function drawPlayer(event) {
   const namesOnWheel = remaining.slice();
   drawWheel(namesOnWheel);
 
-  input.disabled = teamCount.disabled = pickOrder.disabled = spinButton.disabled = true;
   get('wheel-status').textContent = 'Picking for Team ' + (current + 1) + '…';
 
   // Bring the selected slice to the pointer at twelve o'clock.
@@ -311,13 +324,17 @@ async function drawPlayer(event) {
   const end = rotation + 360 * 4 + distance;
   const duration = 2000;
   const animation = spinAnimation(rotation, end, duration);
+  activeAnimation = animation;
+  updateDrawControls();
   if (animation) {
     publishScene({
       names: namesOnWheel, rotation: target,
       spin: {from: rotation, to: end, duration, endTime: Date.now() + duration}
     });
     await animation.finished.catch(() => {});
+    if (activeAnimation !== animation) return;
   }
+  activeAnimation = undefined;
   rotation = target;
   wheel.style.transform = 'rotate(' + rotation + 'deg)';
   const [player] = remaining.splice(pick, 1);
@@ -337,7 +354,6 @@ async function drawPlayer(event) {
   showTeams(teams, sizes);
   publishScene(draft.complete ? {teams, sizes} : {names: namesOnWheel, rotation});
   get('wheel-status').textContent = status;
-  input.disabled = teamCount.disabled = pickOrder.disabled = spinButton.disabled = false;
   updateDrawControls();
 }
 
@@ -346,6 +362,17 @@ if (input) {
   teamCount.addEventListener('input', refreshSetup);
   pickOrder.addEventListener('change', refreshSetup);
   get('wheel-setup').addEventListener('submit', drawPlayer);
+  get('stop-draw').addEventListener('click', () => {
+    if (!draft || draft.complete) return;
+    paused = !paused;
+    activeAnimation?.cancel();
+    activeAnimation = undefined;
+    drawWheel(draft.remaining);
+    get('wheel-status').textContent = paused ? 'Draw stopped' : 'Draw resumed';
+    publishScene({names: draft.remaining.slice(), rotation});
+    updateDrawControls();
+  });
+  get('restart-draw').addEventListener('click', refreshSetup);
   get('create-room').addEventListener('click', createRoom);
   get('allow-display-spin').addEventListener('change', () => publishScene(scene));
   get('copy-room').addEventListener('click', async () => {

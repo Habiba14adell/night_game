@@ -48,10 +48,12 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     const language = get('language');
     const duration = get('duration');
     const start = get('start');
+    const stop = get('stop');
+    const restart = get('restart');
     const autoStart = get('auto-start');
     const displayScoring = get('display-scoring');
     const state = {
-      round: 0, status: '', phase: 'ready',
+      round: 0, attempt: 0, status: '', phase: 'ready',
       teams: gameNightScores.read(gameId).slice(0, teamIndexes.length)
     };
     let deadline;
@@ -61,6 +63,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     let revision = 0;
     let deck = [];
     let previous;
+    let roundLanguage;
     const prompt = get('prompt');
     const reveal = get('reveal');
 
@@ -88,6 +91,8 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       room?.send(view);
       const running = state.phase === 'running';
       language.disabled = duration.disabled = start.disabled = running;
+      stop.disabled = !running && nextAt === undefined;
+      restart.disabled = state.round === 0;
       if (reveal) reveal.disabled = !running;
       teamIndexes.forEach(index => { get('award-' + index).disabled = !running; });
     }
@@ -95,7 +100,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     function finish(phase, status) {
       remaining = timeLeft(deadline);
       state.phase = phase;
-      nextAt = autoStart.checked ? performance.now() + autoDelay : undefined;
+      nextAt = phase === 'expired' && autoStart.checked ? performance.now() + autoDelay : undefined;
       if (privatePrompt) {
         showPrompt(false);
         prompt.textContent = '';
@@ -124,22 +129,36 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       beginRound();
     });
 
-    function beginRound() {
+    stop.addEventListener('click', () => {
+      if (state.phase === 'running' || nextAt !== undefined) finish('stopped', 'Round stopped');
+    });
+
+    restart.addEventListener('click', () => {
+      if (!state.round || !duration.reportValidity()) return;
+      void timerChime.enable();
+      beginRound(true);
+    });
+
+    function beginRound(restartRound = false) {
       nextAt = undefined;
-      if (!deck.length) deck = prompts.map((_, index) => index);
-      const options = deck.filter(index => index !== previous);
-      previous = options[Math.floor(Math.random() * options.length)];
-      deck = deck.filter(index => index !== previous);
-      const selectedPrompt = prompts[previous][language.value === 'ar' ? 1 : 0];
+      if (!restartRound) {
+        if (!deck.length) deck = prompts.map((_, index) => index);
+        const options = deck.filter(index => index !== previous);
+        previous = options[Math.floor(Math.random() * options.length)];
+        deck = deck.filter(index => index !== previous);
+        roundLanguage = language.value;
+        state.round += 1;
+      }
+      const selectedPrompt = prompts[previous][roundLanguage === 'ar' ? 1 : 0];
       if (privatePrompt) {
-        prompt.lang = language.value;
+        prompt.lang = roundLanguage;
         prompt.textContent = selectedPrompt;
         showPrompt(false);
       } else {
-        state.language = language.value;
+        state.language = roundLanguage;
         state.clue = selectedPrompt;
       }
-      state.round += 1;
+      state.attempt += 1;
       state.phase = 'running';
       state.status = privatePrompt ? 'Guess before time runs out' : 'Find it!';
       deadline = performance.now() + duration.valueAsNumber * 1000;
@@ -209,7 +228,8 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       }
       room = openDisplayRoom(gameId, id, key, true, (message, route) => {
         if (message?.type === prefix + '-award') {
-          if (displayScoring.checked && state.round === message.round && teamIndexes.includes(message.team)) {
+          if (displayScoring.checked && state.round === message.round && state.attempt === message.attempt &&
+              teamIndexes.includes(message.team)) {
             awardPoint(message.team);
           }
           return;
@@ -251,6 +271,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     let deadline;
     let nextAt;
     let round;
+    let attempt;
     const scoreButtons = teamIndexes.map(index => get('display-award-' + index));
     let lastSeen = -Infinity;
     let online = false;
@@ -269,6 +290,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       deadline = state.phase === 'running' ? performance.now() + state.time : undefined;
       nextAt = Number.isFinite(state.nextIn) ? performance.now() + state.nextIn : undefined;
       round = state.round;
+      attempt = state.attempt;
       const canScore = state.phase === 'running' && state.displayScoring === true;
       get('score-hint').hidden = !canScore;
       scoreButtons.forEach((button, index) => {
@@ -281,7 +303,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     }, ready => { online = ready; status(); });
     scoreButtons.forEach((button, team) => {
       button.addEventListener('click', () => {
-        if (!button.disabled) room.send({type: prefix + '-award', round, team});
+        if (!button.disabled) room.send({type: prefix + '-award', round, attempt, team});
       });
     });
     function announce() {

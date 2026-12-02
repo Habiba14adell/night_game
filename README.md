@@ -51,7 +51,7 @@ Choose an English or Egyptian Arabic prompt and start the timer. Tap **Reveal pr
 
 ## Shared displays and sound
 
-In all timed games, awarding a point during an active round starts the next round immediately. **Auto-start next round** controls whether another round starts 5 seconds after time runs out. The host starts the first round manually and can turn display scoring on or off.
+In all timed games, awarding a point during an active round starts the next round immediately. **Auto-start next round** controls whether another round starts 5 seconds after time runs out. **Stop round** ends the current round or cancels the wait for the next one. **Restart round** replays the current challenge with a fresh timer and keeps the scores. In Team Wheel, **Stop draw** pauses picks, **Resume draw** continues, and **Restart draw** clears the picks while keeping the entered names and settings.
 
 1. Open a game on your phone and select **Create room**.
 2. Copy the **Display link** and open it on the other screen.

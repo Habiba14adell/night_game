@@ -7,7 +7,7 @@
 <script defer src="relay.js?v=1"></script>
 <script defer src="timer-chime.js?v=2"></script>
 <script defer src="score-store.js?v=2"></script>
-<script defer src="game.js?v=12"></script>
+<script defer src="game.js?v=13"></script>
 </head>
 <body data-page="host"><main>
 <header><a class="brand" href="../">◆ STOP!</a><a href="scoreboard.html" target="_blank" rel="noopener">Scoreboard</a></header>
@@ -33,7 +33,7 @@
 <small id="auto-start-hint">Starts the next round 5 seconds after time runs out.</small>
 <div class="preview"><b id="letter">—</b><div><div id="category">Category</div><span id="category-ar" lang="ar"></span></div><strong id="clock">0:30</strong></div>
 <p id="round-status" role="status">Ready to play</p>
-<div class="actions"><button id="start">Start round</button><button id="stop" class="secondary" disabled>Stop round</button></div>
+<div class="actions" style="flex-wrap: wrap"><button id="start">Start round</button><button id="stop" class="secondary" disabled>Stop round</button><button id="restart" class="secondary" type="button" disabled>Restart round</button></div>
 </section>
 <section><h2>Team scores</h2>
 <label class="scoring-option"><input id="allow-display-scoring" type="checkbox"> Let players tap to score on the display</label>

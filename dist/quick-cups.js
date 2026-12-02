@@ -68,6 +68,7 @@ function setRoomStatus(text) {
 function startCupsHost(next) {
   const scoreScope = 'quick-cups';
   const stop = get('stop-stack');
+  const restart = get('restart-stack');
   const difficulty = get('cups-difficulty');
   const timerOption = get('use-timer');
   const autoStart = get('auto-start');
@@ -81,6 +82,7 @@ function startCupsHost(next) {
   let pattern;
   let roundMode;
   let round = 0;
+  let attempt = 0;
   let inPlay = false;
   let deadline = null;
   let nextAt = null;
@@ -99,7 +101,7 @@ function startCupsHost(next) {
 
   function snapshot() {
     return {
-      type: 'cups-state', revision: ++revision, pattern, round, inPlay,
+      type: 'cups-state', revision: ++revision, pattern, round, attempt, inPlay,
       displayScoring: displayScoring.checked,
       mode: roundMode ?? difficulty.value, timedOut,
       time: currentTime(), status: roundStatus.textContent,
@@ -114,7 +116,8 @@ function startCupsHost(next) {
 
   function refreshControls() {
     next.hidden = inPlay;
-    stop.hidden = !inPlay;
+    stop.hidden = !inPlay && nextAt === null;
+    restart.disabled = round === 0;
     difficulty.disabled = inPlay;
     timerOption.disabled = duration.disabled = inPlay;
     teams.forEach(team => { team.award.disabled = !inPlay; });
@@ -149,6 +152,7 @@ function startCupsHost(next) {
       else beginRound();
     }
     renderNextRound(nextAt);
+    stop.hidden = !inPlay && nextAt === null;
   }
 
   function awardPoint(team) {
@@ -198,6 +202,7 @@ function startCupsHost(next) {
   autoStart.addEventListener('change', () => {
     nextAt = autoStart.checked && timedOut ? performance.now() + autoRoundDelay : null;
     renderNextRound(nextAt);
+    refreshControls();
     broadcast();
   });
   next.addEventListener('click', () => {
@@ -208,22 +213,31 @@ function startCupsHost(next) {
   });
   stop.addEventListener('click', () => {
     refreshTime();
-    if (!inPlay) return;
+    if (!inPlay && nextAt === null) return;
     finish('Round stopped. No point awarded.');
     next.focus();
   });
+  restart.addEventListener('click', () => {
+    if (!round || (timerOption.checked && !duration.reportValidity())) return;
+    if (timerOption.checked) void timerChime.enable();
+    beginRound(true);
+  });
 
-  function beginRound() {
+  function beginRound(restartRound = false) {
     nextAt = null;
     renderNextRound(nextAt);
     inPlay = true;
     timedOut = false;
     stoppedTime = null;
     deadline = timerOption.checked ? performance.now() + duration.valueAsNumber * 1000 : null;
-    roundMode = difficulty.value;
-    const choices = patternsFor(modes[roundMode]).filter(candidate => candidate !== pattern);
-    pattern = choices[Math.floor(Math.random() * choices.length)];
-    get('stack-heading').textContent = 'Round ' + ++round;
+    if (!restartRound) {
+      roundMode = difficulty.value;
+      const choices = patternsFor(modes[roundMode]).filter(candidate => candidate !== pattern);
+      pattern = choices[Math.floor(Math.random() * choices.length)];
+      round += 1;
+    }
+    attempt += 1;
+    get('stack-heading').textContent = 'Round ' + round;
     if (deadline !== null) {
       timerChime.observe(round, true, false);
     }
@@ -262,7 +276,7 @@ function startCupsHost(next) {
     room = openDisplayRoom('quick-cups', id, secret, true, (message, route) => {
       if (message?.type === 'cups-award') {
         const team = teams[teamKeys.indexOf(message.team)];
-        if (displayScoring.checked && message.round === round && team) awardPoint(team);
+        if (displayScoring.checked && message.round === round && message.attempt === attempt && team) awardPoint(team);
         return;
       }
       if (message?.type !== 'cups-ready') return;
@@ -304,6 +318,7 @@ function startCupsDisplay() {
   let relayReady = false;
   let lastSeen = -Infinity;
   let round = 0;
+  let attempt;
   const scoreButtons = teamKeys.map(key => get('award-' + key));
 
   function allowScoring(allowed) {
@@ -321,6 +336,7 @@ function startCupsDisplay() {
     if (state?.type !== 'cups-state' || state.revision <= revision) return;
     revision = state.revision;
     round = state.round;
+    attempt = state.attempt;
     lastSeen = performance.now();
     timerChime.observe(state.round, state.inPlay && state.time > 0, state.timedOut === true);
     setRoomStatus('Live display');
@@ -354,7 +370,7 @@ function startCupsDisplay() {
   });
   scoreButtons.forEach((button, index) => {
     button.addEventListener('click', () => {
-      if (!button.disabled) room.send({type: 'cups-award', round, team: teamKeys[index]});
+      if (!button.disabled) room.send({type: 'cups-award', round, attempt, team: teamKeys[index]});
     });
   });
   const announce = () => {

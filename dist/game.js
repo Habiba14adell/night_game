@@ -69,6 +69,7 @@ function startHost() {
   const autoStart = get('auto-start');
   const selectedDuration = () => durationInput.validity.valid ? durationInput.valueAsNumber * 1000 : defaultDuration;
   let round = { number: 0 };
+  let attempt = 0;
   let deadline = 0;
   let stoppedTime = 0;
   let localChannel;
@@ -133,7 +134,8 @@ function startHost() {
     renderRound(round, time, nextIn);
     durationInput.disabled = get('language').disabled = running;
     get('start').disabled = running || !durationInput.validity.valid;
-    get('stop').disabled = !running;
+    get('stop').disabled = !running && nextIn === null;
+    get('restart').disabled = !round.number || !durationInput.validity.valid;
     if (second !== lastSecond || nextSecond !== lastNextSecond) {
       lastSecond = second;
       lastNextSecond = nextSecond;
@@ -210,15 +212,17 @@ function startHost() {
     beginRound();
   });
 
-  function beginRound() {
-    const language = get('language').value;
-    round = {
-      number: round.number + 1,
-      language,
-      letter: draw(alphabets[language], round.letter),
-      category: draw(categories.keys(), round.category),
-      stopped: false
-    };
+  function beginRound(restart = false) {
+    if (!restart) {
+      const language = get('language').value;
+      round = {
+        number: round.number + 1,
+        language,
+        letter: draw(alphabets[language], round.letter),
+        category: draw(categories.keys(), round.category)
+      };
+    }
+    round = {...round, stopped: false, attempt: ++attempt};
     deadline = performance.now() + selectedDuration();
     lastSecond = undefined;
     refresh();
@@ -226,10 +230,15 @@ function startHost() {
 
   get('stop').addEventListener('click', () => {
     stoppedTime = currentTime();
-    if (!round.number || round.stopped || stoppedTime === 0) return;
+    if (!round.number || round.stopped || (stoppedTime === 0 && nextAt === undefined)) return;
     round.stopped = true;
     lastSecond = undefined;
     refresh();
+  });
+  get('restart').addEventListener('click', () => {
+    if (!round.number || !durationInput.reportValidity()) return;
+    void timerChime.enable();
+    beginRound(true);
   });
 
   get('create').addEventListener('click', () => {
@@ -249,7 +258,8 @@ function startHost() {
     function receive(message, transport) {
       if (message?.type === 'score-tap') {
         const {team, tap} = message;
-        if (!scoringOption.checked || message.round !== round.number || !Number.isInteger(team) || team < 0 || team >= teams.length ||
+        if (!scoringOption.checked || message.round !== round.number || message.attempt !== round.attempt ||
+            !Number.isInteger(team) || team < 0 || team >= teams.length ||
             typeof tap !== 'string' || tap.length !== 36 || processedTaps.has(tap)) return;
         processedTaps.add(tap);
         if (processedTaps.size > 256) processedTaps.delete(processedTaps.values().next().value);
@@ -316,7 +326,7 @@ function startDisplay() {
     const score = document.createElement('strong');
     row.append(name, score);
     row.addEventListener('click', () => {
-      if (!row.disabled) send({type: 'score-tap', round: round.number, team: index, tap: crypto.randomUUID()});
+      if (!row.disabled) send({type: 'score-tap', round: round.number, attempt: round.attempt, team: index, tap: crypto.randomUUID()});
     });
     const card = { row, name, score };
     cards.push(card);

@@ -12,7 +12,7 @@
   <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="timer-chime.js?v=2"></script>
   <script defer src="score-store.js?v=2"></script>
-  <script defer src="prompt-game.js?v=4"></script>
+  <script defer src="prompt-game.js?v=5"></script>
   <script defer src="find-it-fast.js?v=2"></script>
 </head>
 <body class="find-it-fast">
@@ -30,7 +30,11 @@
         <div><label for="language">Clue language</label><select id="language"><option value="ar" lang="ar">مصري</option><option value="en" selected>English</option></select></div>
         <div><label for="duration">Round timer (seconds)</label><input id="duration" type="number" min="1" max="600" step="1" value="30" required></div>
       </div>
-      <button id="start" type="button">Start round</button>
+      <div class="actions" style="flex-wrap: wrap">
+        <button id="start" type="button">Start round</button>
+        <button id="stop" class="secondary" type="button" disabled>Stop round</button>
+        <button id="restart" class="secondary" type="button" disabled>Restart round</button>
+      </div>
       <label class="scoring-option round-option"><input id="auto-start" type="checkbox"> Auto-start next round after 5 seconds</label>
       <h2 class="host-heading">Award the point</h2>
       <label class="scoring-option"><input id="display-scoring" type="checkbox"> Let players score from the display</label>
