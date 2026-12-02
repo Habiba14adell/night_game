@@ -1,11 +1,42 @@
-# Stop! It’s Complete
+# Family Games
 
-Open the homepage on your phone, choose **Stop! It’s Complete**, then choose **Create room**. Open the display link on the other screen and keep the host page open. Use the host page to add up to four teams, edit their names, adjust points, and start or stop rounds. Set the timer before each round. It defaults to 30 seconds and accepts 1–600 seconds. Each round draws one category and one letter from the chosen language.
+[Open Family Games](https://habiba14adell.github.io/night_game/index.html)
 
-Anyone with the display link can view that room. The room and scores last while the host page is open. Tabs in the same browser sync locally. Separate devices connect through the public EMQX WebSocket relay and can use different networks. The app encrypts room updates in the browser with a key carried in the display link. Share the link only with your family.
+## Stop! It’s Complete
 
-## GitHub Pages
+Choose Arabic or English letters, set the round timer, and press **Start round**. Each round draws one letter and one category. Think of a word that starts with that letter and fits the category before time runs out.
 
-With **Deploy from a branch**, select `main` and `/(root)` under **Settings → Pages**. The homepage links to the game in `dist/`.
+The timer defaults to 30 seconds and accepts 1–600 seconds. Start with two teams and add up to four total. The host can rename teams and adjust scores. Turn on **Let players tap to score on the display** to let players add one point by tapping their team card.
 
-With **GitHub Actions** selected as the source, the included **Publish game to GitHub Pages** workflow publishes the homepage and the game files.
+Turn on **Auto-start next round** to start a new round 5 seconds after time runs out. Start the first round manually. Use **Stop round** to pause automatic play until you start another round.
+
+## Quick Cups Stack
+
+Give both teams the same set of red and blue stacking cups. Choose a difficulty, press **Start round**, and race to copy the pattern. Tap the winning team’s **Finished first** button to award one point.
+
+| Difficulty | Cups per team |
+| --- | --- |
+| Easy | 2 red and 1 blue |
+| Medium | 3 red and 3 blue |
+| Hard | 5 red and 5 blue |
+
+Turn on **Use a countdown timer** for timed rounds of 1–600 seconds. If time runs out, neither team scores.
+
+## Team Wheel
+
+Enter one name per line and choose the number of teams. Each spin picks one player.
+
+- **Fill one team at a time** fills each team in order and assigns the remaining players to the last team.
+- **Alternate teams** takes turns picking a player for each team until everyone is assigned.
+
+The shared display shows the wheel during the draw and reveals the final teams when it ends. Turn on **Let players spin from the display** to allow spins from the other screen.
+
+## Shared displays and sound
+
+1. Open a game on your phone and select **Create room**.
+2. Copy the **Display link** and open it on the other screen.
+3. Keep the host page open while you play.
+
+Timed rounds end with a chime on the host device. Tap **Enable sound** on the shared display if you want it to play the chime too.
+
+Anyone with the room link can view the display. Share it only with your family. Tabs in the same browser sync locally. Separate devices can use different networks and sync through the public EMQX WebSocket relay. The app encrypts room updates in the browser using a key carried in the room link.
