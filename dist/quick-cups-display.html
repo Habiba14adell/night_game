@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Quick Cups Stack · Display</title>
+  <link rel="stylesheet" href="game.css?v=6">
+  <link rel="stylesheet" href="quick-cups.css?v=2">
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js?v=2"></script>
+  <script defer src="quick-cups.js?v=2"></script>
+</head>
+<body class="cups-display">
+  <main>
+    <header><span class="brand">◆ Quick Cups Stack</span><span id="room-status" role="status">Connecting to the room…</span></header>
+    <div class="cups-layout">
+      <section class="stack-stage" aria-labelledby="stack-heading">
+        <h1 id="stack-heading">Ready to stack?</h1>
+        <div id="stack" class="cup-stack" aria-label="Target cup stack" hidden></div>
+        <p id="cup-clock" class="cup-clock" aria-label="Time remaining" hidden></p>
+        <p id="round-status" role="status">Waiting for the host to start.</p>
+      </section>
+      <section class="cup-scoreboard" aria-labelledby="cup-scores">
+        <h2 id="cup-scores">Team scores</h2>
+        <div class="cup-teams">
+          <div class="cup-team"><span id="name-one" dir="auto">Team 1</span><strong id="score-one">0</strong></div>
+          <div class="cup-team"><span id="name-two" dir="auto">Team 2</span><strong id="score-two">0</strong></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

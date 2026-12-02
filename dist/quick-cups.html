@@ -5,18 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quick Cups Stack · Family Games</title>
   <link rel="stylesheet" href="game.css?v=6">
-  <link rel="stylesheet" href="quick-cups.css">
-  <script defer src="quick-cups.js"></script>
+  <link rel="stylesheet" href="quick-cups.css?v=2">
+  <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+  <script defer src="relay.js?v=2"></script>
+  <script defer src="team-wheel-room.js?v=2"></script>
+  <script defer src="quick-cups.js?v=2"></script>
 </head>
 <body>
   <main>
     <header><a class="brand" href="../">◆ Family Games</a></header>
     <h1>Quick Cups <em>Stack</em></h1>
+    <section class="cups-room" aria-labelledby="room-heading">
+      <h2 id="room-heading">Shared display</h2>
+      <p id="room-status" role="status">Create a room to show the game on another screen.</p>
+      <button id="create-room" type="button">Create room</button>
+      <div id="room-link" hidden>
+        <label for="display-link">Display link</label>
+        <div class="actions"><input id="display-link" readonly><button id="copy-room" type="button">Copy link</button></div>
+        <a id="open-room" target="_blank" rel="noopener noreferrer">Open display</a>
+        <span id="copy-room-status" role="status"></span>
+      </div>
+    </section>
     <div class="cups-layout">
       <section class="stack-stage" aria-labelledby="stack-heading">
         <h2 id="stack-heading">Ready to stack?</h2>
         <p id="stack-guide">Give each team three red cups and three blue cups.</p>
         <div id="stack" class="cup-stack" aria-label="Target cup stack" hidden></div>
+        <p id="cup-clock" class="cup-clock" aria-label="Time remaining" hidden></p>
+        <div class="cup-timer-controls">
+          <label class="scoring-option"><input id="use-timer" type="checkbox"> Use a countdown timer</label>
+          <div id="duration-setting" hidden>
+            <label for="cup-duration">Round timer (seconds)</label>
+            <input id="cup-duration" type="number" value="30" min="1" max="600" step="1" inputmode="numeric" required>
+          </div>
+        </div>
         <button id="next-stack" type="button">Start round</button>
       </section>
       <section class="cup-scoreboard" aria-labelledby="cup-scores">

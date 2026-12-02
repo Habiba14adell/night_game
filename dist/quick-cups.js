@@ -1,27 +1,15 @@
-'use strict';
+﻿'use strict';
 
 const get = id => document.getElementById(id);
 const stack = get('stack');
-const next = get('next-stack');
-const teams = ['one', 'two'].map((key, index) => ({
-  name: get('team-' + key),
-  points: 0,
-  score: get('score-' + key),
-  award: get('award-' + key),
-  fallback: 'Team ' + (index + 1)
-}));
-let previousPattern;
-let round = 0;
-let inPlay = false;
+const clock = get('cup-clock');
+const teamKeys = ['one', 'two'];
 
 // Every arrangement uses exactly three cups of each color.
 const patterns = Array.from({length: 64}, (_, index) => index.toString(2).padStart(6, '0'))
   .filter(pattern => pattern.replaceAll('0', '').length === 3);
 
-function drawStack() {
-  const choices = patterns.filter(pattern => pattern !== previousPattern);
-  const pattern = choices[Math.floor(Math.random() * choices.length)];
-  previousPattern = pattern;
+function renderStack(pattern) {
   stack.replaceChildren();
   for (let level = 1, index = 0; level <= 3; level += 1) {
     const row = document.createElement('div');
@@ -42,43 +30,217 @@ function drawStack() {
   stack.hidden = false;
 }
 
-function nameOf(team) {
-  return team.name.value.trim() || team.fallback;
+function renderClock(time) {
+  clock.hidden = time === null;
+  if (time === null) return;
+  const seconds = Math.ceil(time / 1000);
+  clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-function updateTeamName(team) {
-  team.award.textContent = nameOf(team) + ' finished first';
-  team.score.setAttribute('aria-label', nameOf(team) + ' score');
+function timeLeft(deadline) {
+  return Math.max(0, deadline - performance.now());
 }
 
-function refreshControls() {
-  next.disabled = inPlay;
-  teams.forEach(team => { team.award.disabled = !inPlay; });
+function setRoomStatus(text) {
+  const status = get('room-status');
+  if (status.textContent !== text) status.textContent = text;
 }
 
-teams.forEach(team => {
-  team.name.addEventListener('input', () => updateTeamName(team));
-  team.name.addEventListener('blur', () => { team.name.value = nameOf(team); });
-  team.award.addEventListener('click', () => {
-    if (!inPlay) return;
+function startCupsHost(next) {
+  const timerOption = get('use-timer');
+  const duration = get('cup-duration');
+  const roundStatus = get('round-status');
+  const teams = teamKeys.map((key, index) => ({
+    name: get('team-' + key), points: 0, score: get('score-' + key),
+    award: get('award-' + key), fallback: 'Team ' + (index + 1)
+  }));
+  let pattern;
+  let round = 0;
+  let inPlay = false;
+  let deadline = null;
+  let stoppedTime = null;
+  let room;
+  let revision = 0;
+
+  function nameOf(team) {
+    return team.name.value.trim() || team.fallback;
+  }
+
+  function currentTime() {
+    return deadline === null ? stoppedTime : timeLeft(deadline);
+  }
+
+  function snapshot() {
+    return {
+      type: 'cups-state', revision: ++revision, pattern, round, inPlay,
+      time: currentTime(), status: roundStatus.textContent,
+      teams: teams.map(team => ({name: nameOf(team), points: team.points}))
+    };
+  }
+
+  function broadcast() {
+    if (room) room.send(snapshot());
+  }
+
+  function refreshControls() {
+    next.hidden = inPlay;
+    timerOption.disabled = duration.disabled = inPlay;
+    teams.forEach(team => { team.award.disabled = !inPlay; });
+  }
+
+  function finish(message) {
+    stoppedTime = currentTime();
+    deadline = null;
     inPlay = false;
-    team.score.value = ++team.points;
-    get('round-status').textContent = nameOf(team) + ' wins round ' + round + ' and gets 1 point.';
-    next.hidden = false;
+    roundStatus.textContent = message;
+    renderClock(stoppedTime);
     refreshControls();
-    next.focus();
-  });
-});
+    broadcast();
+  }
 
-next.addEventListener('click', () => {
-  if (inPlay) return;
-  inPlay = true;
-  get('stack-heading').textContent = 'Round ' + ++round;
-  get('stack-guide').textContent = 'Copy this stack with your cups.';
-  drawStack();
-  next.hidden = true;
-  next.textContent = 'Next round';
-  get('round-status').textContent = 'Award the point to the first team to match the stack.';
-  refreshControls();
-  teams[0].award.focus();
-});
+  function refreshTime() {
+    if (deadline === null) return;
+    const time = currentTime();
+    if (time === 0) finish('Time’s up. No point this round.');
+    else renderClock(time);
+  }
+
+  teams.forEach(team => {
+    team.name.addEventListener('input', () => {
+      team.award.textContent = nameOf(team) + ' finished first';
+      team.score.setAttribute('aria-label', nameOf(team) + ' score');
+      broadcast();
+    });
+    team.name.addEventListener('blur', () => { team.name.value = nameOf(team); });
+    team.award.addEventListener('click', () => {
+      refreshTime();
+      if (!inPlay) return;
+      team.score.value = ++team.points;
+      finish(nameOf(team) + ' wins round ' + round + ' and gets 1 point.');
+      next.focus();
+    });
+  });
+
+  timerOption.addEventListener('change', () => { get('duration-setting').hidden = !timerOption.checked; });
+  next.addEventListener('click', () => {
+    if (inPlay || (timerOption.checked && !duration.reportValidity())) return;
+    inPlay = true;
+    stoppedTime = null;
+    deadline = timerOption.checked ? performance.now() + duration.valueAsNumber * 1000 : null;
+    const choices = patterns.filter(candidate => candidate !== pattern);
+    pattern = choices[Math.floor(Math.random() * choices.length)];
+    get('stack-heading').textContent = 'Round ' + ++round;
+    get('stack-guide').textContent = 'Copy this stack with your cups.';
+    renderStack(pattern);
+    renderClock(currentTime());
+    next.textContent = 'Next round';
+    roundStatus.textContent = 'Award the point to the first team to match the stack.';
+    refreshControls();
+    broadcast();
+    teams[0].award.focus();
+  });
+  setInterval(refreshTime, 150);
+
+  get('create-room').addEventListener('click', () => {
+    if (!window.crypto?.randomUUID || !crypto.subtle) {
+      setRoomStatus('Open the site over HTTPS in a current browser to create a room.');
+      return;
+    }
+    const id = crypto.randomUUID();
+    const secret = crypto.randomUUID();
+    const url = new URL('quick-cups-display.html', location.href);
+    url.hash = id + '.' + secret;
+    get('display-link').value = url.href;
+    get('open-room').href = url.href;
+    get('create-room').hidden = true;
+    get('room-link').hidden = false;
+    let relayReady = false;
+    let lastViewer = -Infinity;
+
+    function showStatus() {
+      if (performance.now() - lastViewer < 12000) setRoomStatus('Display connected');
+      else if (relayReady) setRoomStatus('Room ready. Open the link on your other screen.');
+      else setRoomStatus('Connecting the room for other devices…');
+    }
+
+    room = openDisplayRoom('quick-cups', id, secret, true, (message, route) => {
+      if (message?.type !== 'cups-ready') return;
+      lastViewer = performance.now();
+      room.send(snapshot(), route);
+      showStatus();
+    }, ready => {
+      relayReady = ready;
+      showStatus();
+    });
+    showStatus();
+    setInterval(showStatus, 3000);
+  });
+
+  get('copy-room').addEventListener('click', async () => {
+    const link = get('display-link');
+    try {
+      await navigator.clipboard.writeText(link.value);
+      get('copy-room-status').textContent = 'Link copied';
+    } catch {
+      link.select();
+      get('copy-room-status').textContent = 'Copy the selected display link.';
+    }
+  });
+}
+
+function startCupsDisplay() {
+  const parts = location.hash.slice(1).split('.');
+  if (parts.length !== 2 || parts.some(part => !displayRoomId.test(part))) {
+    setRoomStatus('Open the display link from the Quick Cups host.');
+    return;
+  }
+  const [id, secret] = parts;
+  let revision = 0;
+  let shownPattern;
+  let deadline = null;
+  let relayReady = false;
+  let lastSeen = -Infinity;
+
+  function showStatus() {
+    if (performance.now() - lastSeen < 12000) return;
+    setRoomStatus(relayReady ? 'Waiting for the host…' : 'Connecting to the room…');
+  }
+
+  function receive(state) {
+    if (state?.type !== 'cups-state' || state.revision <= revision) return;
+    revision = state.revision;
+    lastSeen = performance.now();
+    setRoomStatus('Live display');
+    if (state.pattern && state.pattern !== shownPattern) {
+      shownPattern = state.pattern;
+      renderStack(state.pattern);
+    }
+    get('stack-heading').textContent = state.round ? 'Round ' + state.round : 'Ready to stack?';
+    const status = state.round ? state.status : 'Waiting for the host to start.';
+    if (get('round-status').textContent !== status) get('round-status').textContent = status;
+    teamKeys.forEach((key, index) => {
+      get('name-' + key).textContent = state.teams[index].name;
+      get('score-' + key).textContent = state.teams[index].points;
+    });
+    deadline = state.inPlay && state.time !== null ? performance.now() + state.time : null;
+    renderClock(state.time);
+  }
+
+  const room = openDisplayRoom('quick-cups', id, secret, false, receive, ready => {
+    relayReady = ready;
+    showStatus();
+  });
+  const announce = () => {
+    room.send({type: 'cups-ready'});
+    showStatus();
+  };
+  announce();
+  setInterval(announce, 3000);
+  setInterval(() => {
+    if (deadline !== null) renderClock(timeLeft(deadline));
+  }, 150);
+}
+
+const next = get('next-stack');
+if (next) startCupsHost(next);
+else startCupsDisplay();
