@@ -1,6 +1,8 @@
 .cups-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
 .cups-room { margin-bottom: 16px; }
 .cups-room p { margin: 0 0 10px; }
+.cups-difficulty { max-width: 280px; margin-bottom: 12px; }
+.cups-difficulty select { margin-bottom: 6px; }
 #copy-room-status { margin-inline-start: 8px; }
 .stack-stage {
   text-align: center;
@@ -10,6 +12,7 @@
 .cup-stack { margin: 22px auto; width: min(100%, 390px); }
 .cup-row { display: flex; justify-content: center; gap: 5px; }
 .cup-row + .cup-row { margin-top: 3px; }
+.cup-stack[data-levels="4"] .cup { width: min(23%, 88px); }
 .cup {
   display: grid;
   place-items: center;

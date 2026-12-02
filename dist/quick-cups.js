@@ -5,17 +5,26 @@ const stack = get('stack');
 const clock = get('cup-clock');
 const teamKeys = ['one', 'two'];
 
-// Every arrangement uses exactly three cups of each color.
-const patterns = Array.from({length: 64}, (_, index) => index.toString(2).padStart(6, '0'))
-  .filter(pattern => pattern.replaceAll('0', '').length === 3);
+const modes = {
+  easy: {label: 'Easy', cups: 3, blue: 1},
+  medium: {label: 'Medium', cups: 6, blue: 3},
+  hard: {label: 'Hard', cups: 10, blue: 5}
+};
+
+function patternsFor({cups, blue}) {
+  return Array.from({length: 2 ** cups}, (_, index) => index.toString(2).padStart(cups, '0'))
+    .filter(pattern => pattern.replaceAll('0', '').length === blue);
+}
 
 function renderStack(pattern) {
   stack.replaceChildren();
-  for (let level = 1, index = 0; level <= 3; level += 1) {
+  const levels = (Math.sqrt(1 + 8 * pattern.length) - 1) / 2;
+  stack.dataset.levels = levels;
+  for (let level = 1, index = 0; level <= levels; level += 1) {
     const row = document.createElement('div');
     row.className = 'cup-row';
     row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', ['Top row', 'Middle row', 'Bottom row'][level - 1]);
+    row.setAttribute('aria-label', 'Row ' + level + ' of ' + levels);
     for (let position = 0; position < level; position += 1, index += 1) {
       const red = pattern[index] === '0';
       const cup = document.createElement('span');
@@ -47,6 +56,7 @@ function setRoomStatus(text) {
 }
 
 function startCupsHost(next) {
+  const difficulty = get('cups-difficulty');
   const timerOption = get('use-timer');
   const duration = get('cup-duration');
   const roundStatus = get('round-status');
@@ -55,6 +65,7 @@ function startCupsHost(next) {
     award: get('award-' + key), fallback: 'Team ' + (index + 1)
   }));
   let pattern;
+  let roundMode;
   let round = 0;
   let inPlay = false;
   let deadline = null;
@@ -73,6 +84,7 @@ function startCupsHost(next) {
   function snapshot() {
     return {
       type: 'cups-state', revision: ++revision, pattern, round, inPlay,
+      mode: roundMode ?? difficulty.value,
       time: currentTime(), status: roundStatus.textContent,
       teams: teams.map(team => ({name: nameOf(team), points: team.points}))
     };
@@ -84,6 +96,7 @@ function startCupsHost(next) {
 
   function refreshControls() {
     next.hidden = inPlay;
+    difficulty.disabled = inPlay;
     timerOption.disabled = duration.disabled = inPlay;
     teams.forEach(team => { team.award.disabled = !inPlay; });
   }
@@ -121,13 +134,20 @@ function startCupsHost(next) {
     });
   });
 
+  difficulty.addEventListener('change', () => {
+    const {cups, blue} = modes[difficulty.value];
+    get('cup-supply').textContent = 'Each team needs ' + (cups - blue) + ' red cups and ' + blue +
+      (blue === 1 ? ' blue cup.' : ' blue cups.');
+    broadcast();
+  });
   timerOption.addEventListener('change', () => { get('duration-setting').hidden = !timerOption.checked; });
   next.addEventListener('click', () => {
     if (inPlay || (timerOption.checked && !duration.reportValidity())) return;
     inPlay = true;
     stoppedTime = null;
     deadline = timerOption.checked ? performance.now() + duration.valueAsNumber * 1000 : null;
-    const choices = patterns.filter(candidate => candidate !== pattern);
+    roundMode = difficulty.value;
+    const choices = patternsFor(modes[roundMode]).filter(candidate => candidate !== pattern);
     pattern = choices[Math.floor(Math.random() * choices.length)];
     get('stack-heading').textContent = 'Round ' + ++round;
     get('stack-guide').textContent = 'Copy this stack with your cups.';
@@ -216,6 +236,8 @@ function startCupsDisplay() {
       renderStack(state.pattern);
     }
     get('stack-heading').textContent = state.round ? 'Round ' + state.round : 'Ready to stack?';
+    const mode = modes[state.mode] ?? modes.medium;
+    get('display-difficulty').textContent = mode.label + ' · ' + mode.cups + ' cups';
     const status = state.round ? state.status : 'Waiting for the host to start.';
     if (get('round-status').textContent !== status) get('round-status').textContent = status;
     teamKeys.forEach((key, index) => {
