@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="game.css?v=8">
   <script defer src="score-store.js?v=6"></script>
   <script defer src="extra-points.js?v=6"></script>
+  <script defer src="bonus-challenges.js"></script>
   <style>
     .extra-panel { max-width: 650px; margin-inline: auto; }
     .extra-panel p { margin-top: 0; }
@@ -14,15 +15,37 @@
     .extra-row span { font-weight: 700; overflow-wrap: anywhere; }
     .extra-row button { min-width: 56px; }
     #extra-status { min-height: 1.5em; margin: 10px 0 0; }
+    .bonus-challenges { margin-bottom: 14px; }
+    .bonus-challenges .actions { align-items: stretch; }
+    .bonus-challenges .actions button { flex: 0 0 auto; }
+    #bonus-prompt { color: var(--lime); font-weight: 750; margin-bottom: 0; }
   </style>
 </head>
 <body>
 <main>
   <header><a class="brand" href="../">◆ Game Night No Chill</a><a href="scoreboard.html">Scoreboard</a></header>
   <h1>Extra <em>Points</em></h1>
+  <section class="extra-panel bonus-challenges" aria-labelledby="bonus-heading">
+    <h2 id="bonus-heading">Bonus challenge</h2>
+    <label for="bonus-challenge">Choose a challenge</label>
+    <div class="actions">
+      <select id="bonus-challenge" aria-describedby="bonus-prompt">
+        <option value="">No challenge</option>
+        <option value="sing" data-prompt="Sing a few lines of a song your team knows.">Sing a song</option>
+        <option value="dance" data-prompt="Make up a short dance move and teach it to your team.">Do a dance</option>
+        <option value="joke" data-prompt="Tell a joke and try to make someone from another team laugh.">Tell a joke</option>
+        <option value="twister" data-prompt="Say a tongue twister three times in a row.">Say a tongue twister</option>
+        <option value="imitate" data-prompt="Imitate an animal and let your team guess which one.">Imitate an animal</option>
+        <option value="hum" data-prompt="Hum a tune without using words and let your team guess it.">Hum a tune</option>
+        <option value="rhythm" data-prompt="Clap a short rhythm and have your team clap it back.">Copy a rhythm</option>
+      </select>
+      <button id="random-bonus" class="secondary" type="button">Random challenge</button>
+    </div>
+    <p id="bonus-prompt" role="status" hidden></p>
+  </section>
   <section class="extra-panel" aria-labelledby="extra-heading">
     <h2 id="extra-heading">Add extra points</h2>
-    <p>Tap +1 to add a manual point. Only extra points are shown here.</p>
+    <p>Tap +1 for the team that completes the challenge, or add a point anytime.</p>
     <div id="extra-teams" class="scores"></div>
     <p id="extra-status" role="status"></p>
   </section>
