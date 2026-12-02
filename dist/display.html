@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Stop! It’s Complete · Display</title>
+<link rel="stylesheet" href="game.css">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body data-page="display"><main>
+<header><span class="brand">◆ STOP!</span><span id="connection" role="status">Connecting to the room…</span></header>
+<div class="display-head"><h1>Stop! <em>It’s Complete</em></h1><button id="retry" hidden>Reconnect</button></div>
+<section class="board" aria-label="Current round">
+<div id="letter" class="big-letter">—</div>
+<div class="clues"><p id="round-status" role="status">Waiting for the host</p>
+<h2 id="category">Category</h2><div id="category-ar" lang="ar"></div>
+<div id="clock" class="big-clock" aria-label="Time remaining">0:30</div></div>
+</section>
+<section><h2>Team scores</h2><div id="scores" class="scores display-scores"></div></section>
+</main></body></html>

@@ -1,169 +1,29 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Pick a category and race the clock in Arabic or English.">
-<title>Stop! It’s Complete</title>
-<style>
-:root{color-scheme:dark;--bg:#14131b;--panel:#201e2a;--border:#363343;--ink:#faf6ff;--muted:#beb7ca;--lime:#dcfb70;--pink:#ffb6d5}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 88% 0%,#30203b,transparent 48%),var(--bg);color:var(--ink);font:1rem system-ui,sans-serif;min-height:100vh}
-main{max-width:1120px;margin:auto;padding:clamp(20px,5vw,64px)}
-header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid var(--border);font-weight:800}
-.brand{color:var(--lime)}.round{color:var(--muted);font-size:.9rem}
-h1{font-size:clamp(2.5rem,7vw,5.2rem);line-height:.98;letter-spacing:-.065em;margin:32px 0 12px}h1 span{color:var(--lime)}
-p{line-height:1.5}.intro{color:var(--muted);margin:0 0 28px}
-.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
-section{min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:24px;padding:clamp(17px,3vw,28px)}
-fieldset{border:0;padding:0;margin:0 0 22px;min-width:0}legend,label{font-size:.95rem;font-weight:750;margin-bottom:10px;padding:0}
-.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.choice{display:block;position:relative;margin:0;cursor:pointer}
-.choice input{position:absolute;opacity:0}
-.choice span{display:block;height:100%;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#292634}
-.choice small{display:block;color:var(--muted);font-size:.9rem;font-weight:500}
-.choice input:checked+span{border-color:var(--lime);background:#343b27}.choice input:disabled+span{cursor:default;opacity:.7}
-.choice input:focus-visible+span,button:focus-visible,input:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
-.category-list{list-style:none;padding:0;margin:0 0 22px}
-.category-list li{border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--muted)}
-button,input{font:inherit}button{border:0;border-radius:12px;background:var(--lime);color:#222519;font-weight:850;padding:12px 16px;cursor:pointer;width:100%}
-button:disabled{opacity:.5;cursor:default}
-.stage{display:flex;flex-direction:column;gap:14px}
-.stage-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-weight:700}
-#clock{font-variant-numeric:tabular-nums;color:var(--pink)}
-.letter{display:grid;place-items:center;min-height:168px;border-radius:17px;background-color:#30263d;background-image:radial-gradient(#ffffff22 1px,transparent 1px);background-size:13px 13px;color:var(--lime);font-size:clamp(5rem,15vw,8rem);font-weight:900;line-height:1}
-progress{width:100%;height:7px;border:0;border-radius:20px;overflow:hidden;appearance:none}progress::-webkit-progress-bar{background:var(--border)}progress::-webkit-progress-value{background:var(--pink)}progress::-moz-progress-bar{background:var(--pink)}
-form label{display:block}form input{width:100%;min-width:0;padding:12px;color:var(--ink);background:#191720;border:1px solid var(--border);border-radius:11px;margin-bottom:9px}
-#message{margin:0;min-height:2.8em;color:var(--muted);overflow-wrap:anywhere}#message[data-error=true]{color:var(--pink)}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.letter{min-height:130px}}
-</style>
+﻿<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Stop! It’s Complete · Host</title>
+<link rel="stylesheet" href="game.css">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script defer src="game.js"></script>
 </head>
-<body>
-<main>
-<header><div class="brand">◆ &nbsp; STOP!</div><div class="round" id="round">Ready to play</div></header>
-<h1>Stop! <span>It’s Complete</span></h1>
-<p class="intro">Draw a random category and letter, then think of a word before time runs out.</p>
-<div class="layout">
-<section aria-label="Round setup">
-<fieldset id="languages"><legend>Letter language</legend><div class="options">
-<label class="choice"><input type="radio" name="language" value="en" checked><span>English</span></label>
-<label class="choice"><input type="radio" name="language" value="ar"><span lang="ar">العربية</span></label>
-</div></fieldset>
-<p id="categories">Categories in the draw</p>
-<ul class="options category-list" id="category-options" aria-labelledby="categories"></ul>
-<button id="start" type="button">Start round</button>
+<body data-page="host"><main>
+<header><span class="brand">◆ STOP!</span><span>Host controls</span></header>
+<h1>Stop! <em>It’s Complete</em></h1>
+<section><h2>Display room</h2>
+<p id="connection" role="status">Create a room to link your display.</p>
+<button id="create">Create room</button>
+<div id="share" hidden><label for="link">Display link</label>
+<div class="actions"><input id="link" readonly><button id="copy">Copy link</button></div>
+<a id="open-display" target="_blank" rel="noopener noreferrer">Open display</a>
+<span id="copy-status" role="status"></span></div>
 </section>
-<section class="stage" aria-label="Play area">
-<div class="stage-top"><span id="prompt">Your letter</span><span id="clock" aria-label="30 seconds remaining">0:30</span></div>
-<div class="letter" id="letter" aria-live="polite">?</div>
-<progress id="bar" max="30" value="30" aria-label="Time remaining"></progress>
-<form id="form">
-<label for="answer">Your answer</label>
-<input id="answer" dir="auto" placeholder="Start a round to play" autocomplete="off" maxlength="100" disabled>
-<button id="submit" disabled>Stop! It’s Complete</button>
-</form>
-<p id="message" role="status">You have 30 seconds per round. Check that your word fits the category.</p>
+<div id="controls" class="host-grid" hidden>
+<section><h2>Round controls</h2>
+<label for="language">Letter language</label>
+<select id="language"><option value="en">English</option><option value="ar" lang="ar">العربية</option></select>
+<div class="preview"><b id="letter">—</b><div><div id="category">Category</div><span id="category-ar" lang="ar"></span></div><strong id="clock">0:30</strong></div>
+<p id="round-status" role="status">Ready to play</p>
+<div class="actions"><button id="start">Start round</button><button id="stop" class="secondary" disabled>Stop round</button></div>
 </section>
-</div>
-</main>
-<script>
-const categories = [
-  ['Girl name', 'اسم بنت'], ['Boy / man name', 'اسم ولد'], ['Object', 'جماد'],
-  ['Animal', 'حيوان'], ['Country', 'بلد'], ['Plant', 'نبات'],
-  ['Food', 'أكل'], ['City', 'مدينة']
-];
-const alphabet = {
-  en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  ar: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'
-};
-const duration = 30;
-const get = id => document.getElementById(id);
-const categoryOptions = get('category-options');
-categories.forEach(([english, arabic]) => {
-  const option = document.createElement('li');
-  option.innerHTML = english + ' <span lang="ar">' + arabic + '</span>';
-  categoryOptions.append(option);
-});
-
-const answer = get('answer');
-const start = get('start');
-const submit = get('submit');
-const message = get('message');
-let round = 0;
-let activeRound;
-let timer;
-let previousLetter;
-let previousCategory;
-
-function draw(options, previous) {
-  const available = options.filter(option => option !== previous);
-  return available[Math.floor(Math.random() * available.length)];
-}
-
-function showTime(seconds) {
-  get('clock').textContent = '0:' + String(seconds).padStart(2, '0');
-  get('clock').setAttribute('aria-label', seconds + ' seconds remaining');
-  get('bar').value = seconds;
-}
-
-function finish(text, expired = false) {
-  clearInterval(timer);
-  activeRound = undefined;
-  get('languages').disabled = false;
-  answer.disabled = submit.disabled = true;
-  start.disabled = false;
-  start.textContent = 'Play another round';
-  message.dataset.error = String(expired);
-  message.textContent = text;
-  if (!expired) start.focus();
-}
-
-function updateTime() {
-  if (!activeRound) return;
-  const seconds = Math.max(0, Math.ceil((activeRound.deadline - performance.now()) / 1000));
-  showTime(seconds);
-  if (seconds === 0) finish('Time’s up! Play another round to try a new letter.', true);
-}
-
-start.addEventListener('click', () => {
-  const language = document.querySelector('input[name="language"]:checked').value;
-  const category = draw(categories, previousCategory);
-  const letter = draw([...alphabet[language]], previousLetter);
-  previousCategory = category;
-  previousLetter = letter;
-  activeRound = {letter, language, deadline: performance.now() + duration * 1000};
-  get('round').textContent = 'Round ' + ++round;
-  get('prompt').textContent = category.join(' · ');
-  get('letter').lang = language;
-  get('letter').textContent = letter;
-  answer.lang = language;
-  answer.placeholder = language === 'ar' ? 'اكتب إجابتك' : 'Type your answer';
-  answer.value = '';
-  message.dataset.error = 'false';
-  message.textContent = 'Find a word in this category that starts with ' + letter + '.';
-  get('languages').disabled = start.disabled = true;
-  answer.disabled = submit.disabled = false;
-  showTime(duration);
-  timer = setInterval(updateTime, 100);
-  answer.focus();
-});
-
-get('form').addEventListener('submit', event => {
-  event.preventDefault();
-  updateTime();
-  if (!activeRound) return;
-  const word = answer.value.trim();
-  const {language, letter} = activeRound;
-  const normalized = word.normalize('NFKC').replace(/[\p{M}\u0640]/gu, '');
-  const first = language === 'ar' ? normalized.replace(/^[أإآٱ]/u, 'ا')[0] : normalized[0]?.toUpperCase();
-  if (first !== letter) {
-    message.dataset.error = 'true';
-    message.textContent = 'Enter an answer starting with ' + letter + '.';
-    answer.focus();
-    return;
-  }
-  finish('Complete! “' + word + '” starts with ' + letter + '.');
-});
-</script>
-</body>
-</html>
+<section><h2>Team scores</h2><div id="scores" class="scores"></div></section>
+</div></main></body></html>
