@@ -10,8 +10,8 @@
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="score-store.js?v=5"></script>
-  <script defer src="timer-chime.js?v=3"></script>
-  <script defer src="scoreboard-display.js?v=5"></script>
+  <script defer src="race-audio.js"></script>
+  <script defer src="scoreboard-display.js?v=6"></script>
   <style>
     main { display: grid; align-content: center; min-height: 100dvh; }
     #display-status { text-align: center; }
@@ -53,7 +53,6 @@
   </div>
   <div id="display-scores" class="scores" aria-label="Team scores"></div>
   <div class="display-actions">
-    <button id="calculate-winner" type="button" disabled>Calculate winner</button>
     <button id="timer-sound" class="secondary" type="button" aria-pressed="false">Enable sound</button>
   </div>
   <div class="confetti" id="confetti" aria-hidden="true"></div>

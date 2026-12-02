@@ -6,16 +6,19 @@ const summarySection = document.getElementById('score-summary');
 const winner = document.getElementById('overall-winner');
 const combinedPoints = document.getElementById('combined-points');
 const soundButton = document.getElementById('timer-sound');
-const calculate = document.getElementById('calculate-winner');
 const confetti = document.getElementById('confetti');
-if (soundButton) timerChime.bind(soundButton);
-let soundChosen = false;
-soundButton?.addEventListener('click', () => { soundChosen = true; });
+let counting = false;
+soundButton?.addEventListener('click', async () => {
+  soundButton.disabled = true;
+  const enabled = await raceAudio.toggle();
+  soundButton.setAttribute('aria-pressed', String(enabled));
+  soundButton.textContent = enabled ? 'Mute sound' : 'Enable sound';
+  soundButton.disabled = false;
+  if (enabled && counting) raceAudio.startCounting();
+});
 let finishedId;
-let latestTeams;
 let latestSignature;
 let animationFrame;
-let playbackId = 0;
 
 function showStatus(message) {
   status.hidden = !message;
@@ -26,20 +29,19 @@ function render(teams, finish = null) {
   const signature = JSON.stringify(teams);
   if (signature === latestSignature && finish === finishedId) return;
   latestSignature = signature;
-  latestTeams = teams;
   finishedId = finish;
   showScores(teams, Boolean(finish));
 }
 
-function showScores(teams, celebrate, soundReady) {
-  const playback = ++playbackId;
+function showScores(teams, celebrate) {
+  counting = false;
+  raceAudio.stop();
   if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
   animationFrame = undefined;
   const summary = gameNightScores.summarize(teams);
   summarySection.hidden = false;
   winner.classList.remove('celebrate');
   confetti?.replaceChildren();
-  if (calculate) calculate.disabled = true;
   const counters = [];
   const cards = teams.map(team => {
     const card = document.createElement('section');
@@ -67,19 +69,15 @@ function showScores(teams, celebrate, soundReady) {
   }
 
   function reveal() {
+    counting = false;
     showCounts(celebrate ? Infinity : 0);
     winner.textContent = celebrate ? summary.label : 'Waiting for the race to finish';
     if (celebrate && summary.leaders.length === 1) {
       cards[teams.indexOf(summary.leaders[0])].classList.add('is-winner');
     }
-    if (calculate) calculate.disabled = !celebrate || summary.total === 0;
     if (celebrate && summary.total > 0) {
       winner.classList.add('celebrate');
-      if (soundButton) {
-        Promise.resolve(soundReady).then(() => {
-          if (playback === playbackId) timerChime.celebrate();
-        });
-      }
+      void raceAudio.playWinner();
       if (!reducedMotion) showConfetti();
     }
   }
@@ -91,6 +89,8 @@ function showScores(teams, celebrate, soundReady) {
     return;
   }
   winner.textContent = 'Counting the final scores…';
+  counting = true;
+  raceAudio.startCounting();
   let count = 1;
   showCounts(count);
   const interval = Math.max(24, Math.min(190, 2100 / highest));
@@ -123,18 +123,6 @@ function showConfetti() {
   });
   confetti.replaceChildren(...pieces);
 }
-
-calculate?.addEventListener('click', () => {
-  if (!latestTeams || !finishedId || calculate.disabled) return;
-  let soundReady;
-  if (soundButton && !soundChosen) {
-    soundReady = timerChime.enable().then(enabled => {
-      soundButton.setAttribute('aria-pressed', String(enabled));
-      soundButton.textContent = enabled ? 'Mute sound' : 'Enable sound';
-    });
-  }
-  showScores(latestTeams, true, soundReady);
-});
 
 function joinRoom() {
   const parts = location.hash.slice(1).split('.');
