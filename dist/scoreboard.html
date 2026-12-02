@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scoreboard · Game Night: No Chill</title>
+  <link rel="stylesheet" href="game.css?v=8">
+  <script defer src="score-store.js"></script>
+  <script defer src="scoreboard.js"></script>
+  <style>
+    .totals { max-width: 650px; margin-inline: auto; }
+    .totals .team { padding: 12px; }
+    .totals #add-team { margin-top: 12px; }
+    .score-note { margin-top: 0; }
+  </style>
+</head>
+<body>
+<main>
+  <header><a class="brand" href="../">◆ Game Night: No Chill</a></header>
+  <h1>Game Night <em>Scoreboard</em></h1>
+  <section class="totals" aria-labelledby="scores-heading">
+    <h2 id="scores-heading">Team totals</h2>
+    <p class="score-note">Points from games you host in this browser appear here. Use + and − to adjust the totals.</p>
+    <div id="totals" class="scores"></div>
+    <button id="add-team" type="button">Add team</button>
+  </section>
+</main>
+</body>
+</html>

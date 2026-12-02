@@ -73,7 +73,7 @@ function startCupsHost(next) {
   const duration = get('cup-duration');
   const roundStatus = get('round-status');
   const teams = teamKeys.map((key, index) => ({
-    name: get('team-' + key), points: 0, score: get('score-' + key),
+    index, name: get('team-' + key), points: 0, score: get('score-' + key),
     award: get('award-' + key), fallback: 'Team ' + (index + 1)
   }));
   let pattern;
@@ -151,15 +151,30 @@ function startCupsHost(next) {
   function awardPoint(team) {
     refreshTime();
     if (!inPlay) return false;
-    team.score.value = ++team.points;
+    team.points = gameNightScores.addPoints(team.index, 1);
+    team.score.value = team.points;
     finish(nameOf(team) + ' wins round ' + round + ' and gets 1 point.');
     return true;
   }
 
+  function updateTeamLabel(team) {
+    team.award.textContent = nameOf(team) + ' finished first';
+    team.score.setAttribute('aria-label', nameOf(team) + ' score');
+  }
+
+  function syncTeams(saved) {
+    teams.forEach(team => {
+      team.name.value = saved[team.index].name;
+      team.score.value = team.points = saved[team.index].points;
+      updateTeamLabel(team);
+    });
+    broadcast();
+  }
+
   teams.forEach(team => {
     team.name.addEventListener('input', () => {
-      team.award.textContent = nameOf(team) + ' finished first';
-      team.score.setAttribute('aria-label', nameOf(team) + ' score');
+      gameNightScores.rename(team.index, team.name.value);
+      updateTeamLabel(team);
       broadcast();
     });
     team.name.addEventListener('blur', () => { team.name.value = nameOf(team); });
@@ -167,6 +182,8 @@ function startCupsHost(next) {
       if (awardPoint(team)) next.focus();
     });
   });
+  syncTeams(gameNightScores.read());
+  gameNightScores.subscribe(syncTeams);
   displayScoring.addEventListener('change', broadcast);
 
   difficulty.addEventListener('change', () => {

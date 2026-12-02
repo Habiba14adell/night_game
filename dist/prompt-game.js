@@ -52,7 +52,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     const displayScoring = get('display-scoring');
     const state = {
       round: 0, status: '', phase: 'ready',
-      teams: teamIndexes.map(index => ({name: defaultTeam(index), points: 0}))
+      teams: gameNightScores.read().slice(0, teamIndexes.length)
     };
     let deadline;
     let nextAt;
@@ -159,7 +159,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       tick();
       if (state.phase !== 'running') return false;
       const team = state.teams[index];
-      team.points += 1;
+      team.points = gameNightScores.addPoints(index, 1);
       finish('scored', team.name + ' ' + action + ' and gets 1 point.');
       return true;
     }
@@ -168,6 +168,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       const input = get('team-' + index);
       const award = get('award-' + index);
       input.addEventListener('input', () => {
+        gameNightScores.rename(index, input.value);
         state.teams[index].name = input.value.trim() || defaultTeam(index);
         award.textContent = state.teams[index].name + ' ' + action;
         refresh();
@@ -176,6 +177,17 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
         if (awardPoint(index)) start.focus();
       });
     });
+
+    function syncTeams(saved) {
+      state.teams = saved.slice(0, teamIndexes.length);
+      state.teams.forEach((team, index) => {
+        get('team-' + index).value = team.name;
+        get('award-' + index).textContent = team.name + ' ' + action;
+      });
+      refresh();
+    }
+    syncTeams(gameNightScores.read());
+    gameNightScores.subscribe(syncTeams);
 
     get('create').addEventListener('click', () => {
       if (!window.crypto?.randomUUID || !crypto.subtle) {

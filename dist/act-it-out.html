@@ -12,7 +12,8 @@
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="timer-chime.js?v=2"></script>
-  <script defer src="prompt-game.js"></script>
+  <script defer src="score-store.js"></script>
+  <script defer src="prompt-game.js?v=2"></script>
   <script defer src="act-it-out.js?v=2"></script>
 </head>
 <body>
@@ -25,6 +26,7 @@
   <h1>Act It <em>Out</em></h1>
   <div class="find-layout">
     <section id="host" aria-label="Host controls" hidden>
+      <p><a href="scoreboard.html" target="_blank" rel="noopener">Scoreboard</a></p>
       <div class="find-setup">
         <div><label for="language">Prompt language</label><select id="language"><option value="ar" lang="ar">مصري</option><option value="en" selected>English</option></select></div>
         <div><label for="duration">Round timer (seconds)</label><input id="duration" type="number" min="1" max="600" step="1" value="30" required></div>

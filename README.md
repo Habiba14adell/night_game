@@ -2,6 +2,10 @@
 
 [Open Game Night: No Chill](https://habiba14adell.github.io/night_game/index.html)
 
+## Scoreboard
+
+Open **Scoreboard** from the homepage to rename teams or add and subtract points. The four timed games carry totals across games in the same host browser. Team 1 and Team 2 play in every timed game. Team 3 and Team 4 can also score in Stop! It’s Complete or on the Scoreboard. Shared game displays follow the host’s totals.
+
 ## Stop! It’s Complete
 
 Choose Arabic or English letters, set the round timer, and press **Start round**. Each round draws one letter and one category. Think of a word that starts with that letter and fits the category before time runs out.

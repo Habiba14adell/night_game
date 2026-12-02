@@ -106,7 +106,7 @@ function startHost() {
 
   function changeScore(index, delta) {
     const team = teams[index];
-    team.score = Math.max(0, team.score + delta);
+    team.score = gameNightScores.addPoints(index, delta);
     updateScores[index]();
     broadcast();
   }
@@ -142,7 +142,8 @@ function startHost() {
   function addTeam() {
     if (teams.length >= maxTeams) return;
     const index = teams.length;
-    const team = { name: 'Team ' + (index + 1), score: 0 };
+    const saved = gameNightScores.read()[index];
+    const team = { name: saved.name, score: saved.points };
     teams.push(team);
     const row = teamRow();
     const name = document.createElement('input');
@@ -151,6 +152,7 @@ function startHost() {
     name.dir = 'auto';
     name.setAttribute('aria-label', 'Team ' + (index + 1) + ' name');
     name.addEventListener('input', () => {
+      gameNightScores.rename(index, name.value);
       team.name = name.value.trim() || 'Team ' + (index + 1);
       broadcast();
     });
@@ -167,28 +169,35 @@ function startHost() {
     };
     const minus = button('−', -1);
     minus.className = 'secondary';
-    minus.disabled = true;
+    minus.disabled = team.score === 0;
     updateScores.push(() => {
       score.textContent = team.score;
       minus.disabled = team.score === 0;
+      if (document.activeElement !== name) name.value = team.name;
     });
     row.append(name, minus, score, button('+', 1));
     return name;
   }
 
-  addTeam();
-  addTeam();
   const addTeamButton = get('add-team');
-  addTeamButton.addEventListener('click', () => {
-    const name = addTeam();
-    if (!name) return;
-    if (teams.length === maxTeams) {
-      addTeamButton.disabled = true;
-      addTeamButton.textContent = 'Maximum of four teams';
-    }
-    name.focus();
+  function syncTeams(saved) {
+    while (teams.length < saved.length) addTeam();
+    saved.forEach((team, index) => {
+      teams[index].name = team.name;
+      teams[index].score = team.points;
+      updateScores[index]();
+    });
+    addTeamButton.disabled = teams.length === maxTeams;
+    addTeamButton.textContent = addTeamButton.disabled ? 'Maximum of four teams' : 'Add team';
     broadcast();
+  }
+  addTeamButton.addEventListener('click', () => {
+    gameNightScores.addTeam();
+    syncTeams(gameNightScores.read());
+    get('scores').lastElementChild?.querySelector('input')?.focus();
   });
+  syncTeams(gameNightScores.read());
+  gameNightScores.subscribe(syncTeams);
 
   durationInput.addEventListener('input', refresh);
   autoStart.addEventListener('change', refresh);
