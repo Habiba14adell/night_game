@@ -11,6 +11,11 @@ const displayPage = new URL('display.html', document.currentScript.src);
 const get = id => document.getElementById(id);
 const setConnection = message => { get('connection').textContent = message; };
 
+function openLocalChannel(id, secret) {
+  if (!window.BroadcastChannel) return null;
+  return new BroadcastChannel('stop-room-' + id + '.' + secret);
+}
+
 function draw(options, previous) {
   const available = [...options].filter(option => option !== previous);
   return available[Math.floor(Math.random() * available.length)];
@@ -55,20 +60,23 @@ function startHost() {
   let round = { number: 0 };
   let deadline = 0;
   let stoppedTime = 0;
-  let room;
+  let localChannel;
+  const localDisplays = new Map();
   let roomReady = false;
   let lastSecond;
   const currentTime = () => !round.number ? selectedDuration() : round.stopped ? stoppedTime : remaining(deadline);
   const snapshot = () => ({ type: 'round-state', round, teams, time: currentTime() });
 
   function roomStatus() {
-    const count = displays.size;
-    if (!roomReady) {
-      setConnection('Room connection interrupted. Reconnecting…');
-    } else if (count) {
+    const count = displays.size + localDisplays.size;
+    if (count) {
       setConnection(count === 1 ? '1 display connected' : count + ' displays connected');
-    } else {
+    } else if (roomReady) {
       setConnection('Room ready. Open the link on your other screen.');
+    } else if (window.Peer) {
+      setConnection('Ready in this browser. Connecting the room for other devices…');
+    } else {
+      setConnection('Room ready for another tab in this browser.');
     }
   }
 
@@ -84,6 +92,7 @@ function startHost() {
 
   function broadcast() {
     const state = snapshot();
+    localChannel?.postMessage(state);
     displays.forEach(connection => send(connection, state));
   }
 
@@ -160,33 +169,15 @@ function startHost() {
   });
 
   get('create').addEventListener('click', () => {
-    if (!window.Peer || !window.crypto?.randomUUID) {
-      setConnection('Room service unavailable. Open the site over HTTPS in a WebRTC-capable browser.');
+    if (!window.crypto?.randomUUID || (!window.Peer && !window.BroadcastChannel)) {
+      setConnection('Room service unavailable. Open the site over HTTPS in a current browser.');
       return;
     }
     const create = get('create');
     create.disabled = true;
-    setConnection('Creating room…');
     const id = crypto.randomUUID();
     const secret = crypto.randomUUID();
-    const peer = new Peer(id);
-    room = peer;
-    const startup = setTimeout(() => {
-      if (room === peer && !roomReady) release();
-    }, 12000);
-
-    function release() {
-      clearTimeout(startup);
-      room = undefined;
-      peer.destroy();
-      create.disabled = false;
-      setConnection('Couldn’t create the room. Try again.');
-    }
-
-    peer.on('open', () => {
-      if (room !== peer) return;
-      clearTimeout(startup);
-      roomReady = true;
+    function showRoom() {
       const url = new URL(displayPage);
       url.hash = id + '.' + secret;
       get('link').value = url.href;
@@ -194,6 +185,30 @@ function startHost() {
       create.hidden = true;
       get('share').hidden = get('controls').hidden = false;
       roomStatus();
+    }
+    localChannel = openLocalChannel(id, secret);
+    if (localChannel) {
+      localChannel.onmessage = ({data}) => {
+        if (data?.type !== 'display-ready') return;
+        localDisplays.set(data.id, performance.now());
+        localChannel.postMessage(snapshot());
+        roomStatus();
+      };
+      setInterval(() => {
+        const cutoff = performance.now() - 8000;
+        for (const [display, seen] of localDisplays) {
+          if (seen < cutoff) localDisplays.delete(display);
+        }
+        roomStatus();
+      }, 2000);
+      showRoom();
+    }
+    if (!window.Peer) return;
+    if (!localChannel) setConnection('Creating room…');
+    const peer = new Peer(id);
+    peer.on('open', () => {
+      roomReady = true;
+      showRoom();
     });
 
     peer.on('connection', connection => {
@@ -223,15 +238,18 @@ function startHost() {
       roomStatus();
       clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(() => {
-        if (room === peer && peer.disconnected && !peer.destroyed) peer.reconnect();
+        if (peer.disconnected && !peer.destroyed) peer.reconnect();
       }, 2000);
     }
-    peer.on('disconnected', () => { if (room === peer) reconnect(); });
-    peer.on('error', error => {
-      if (room !== peer) return;
-      if (!create.hidden) release();
-      else if (peer.destroyed) setConnection('Room service disconnected. Reload the host page to create a new room.');
-      else if (peer.disconnected) reconnect();
+    peer.on('disconnected', reconnect);
+    peer.on('error', () => {
+      if (peer.disconnected && !peer.destroyed && create.hidden) {
+        reconnect();
+      } else if (!create.hidden) {
+        peer.destroy();
+        create.disabled = false;
+        setConnection('Couldn’t create the room. Try again.');
+      }
     });
   });
 
@@ -272,31 +290,70 @@ function startDisplay() {
   let round;
   let time = defaultDuration;
   let deadline;
+  let lastLocalState = -Infinity;
+  const localChannel = openLocalChannel(id, secret);
+  const localId = window.crypto?.randomUUID();
+
+  function receive(state) {
+    if (state?.type !== 'round-state') return;
+    clearTimeout(timeout);
+    retry.hidden = true;
+    setConnection('Live display');
+    round = state.round;
+    time = state.time;
+    deadline = round.number && !round.stopped ? performance.now() + time : undefined;
+    state.teams.forEach((team, index) => {
+      cards[index].name.textContent = team.name;
+      cards[index].score.textContent = team.score;
+    });
+    paint();
+  }
+
+  function announce() {
+    localChannel?.postMessage({type: 'display-ready', id: localId});
+  }
+
+  if (localChannel) {
+    localChannel.onmessage = ({data}) => {
+      if (data?.type !== 'round-state') return;
+      lastLocalState = performance.now();
+      const previous = peer;
+      peer = undefined;
+      previous?.destroy();
+      receive(data);
+    };
+    announce();
+    setInterval(announce, 2000);
+  }
 
   function paint() {
     if (round) renderRound(round, deadline === undefined ? time : remaining(deadline));
   }
 
   function connect() {
+    if (peer || performance.now() - lastLocalState < 7000) return;
+    announce();
     if (!window.Peer) {
       setConnection('Room service unavailable. Reload the display page to try again.');
       return;
     }
     retry.hidden = true;
     setConnection('Connecting to the room…');
-    const client = new Peer();
+    const client = new Peer(crypto.randomUUID());
     peer = client;
 
-    function disconnected() {
+    function disconnected(error) {
       if (peer !== client) return;
       clearTimeout(timeout);
       peer = undefined;
       client.destroy();
-      setConnection('Display disconnected. Check the host phone and reconnect.');
+      setConnection(error?.type === 'peer-unavailable'
+        ? 'Room unavailable. Keep the host page open and check that this is its current link.'
+        : 'Couldn’t reach the host. Keep its page open and try the same Wi-Fi.');
       retry.hidden = false;
     }
 
-    timeout = setTimeout(disconnected, 12000);
+    timeout = setTimeout(disconnected, 22000);
     client.on('error', disconnected);
     client.on('open', () => {
       const connection = client.connect(id, {
@@ -309,23 +366,20 @@ function startDisplay() {
       connection.on('close', disconnected);
       connection.on('error', disconnected);
       connection.on('data', state => {
-        if (peer !== client || state?.type !== 'round-state') return;
-        clearTimeout(timeout);
-        setConnection('Live display');
-        round = state.round;
-        time = state.time;
-        deadline = round.number && !round.stopped ? performance.now() + time : undefined;
-        state.teams.forEach((team, index) => {
-          cards[index].name.textContent = team.name;
-          cards[index].score.textContent = team.score;
-        });
-        paint();
+        if (peer === client) receive(state);
       });
     });
   }
 
   retry.addEventListener('click', connect);
-  connect();
+  if (localChannel) setTimeout(connect, 750);
+  else connect();
+  setInterval(() => {
+    if (Number.isFinite(lastLocalState) && performance.now() - lastLocalState >= 7000) {
+      lastLocalState = -Infinity;
+      connect();
+    }
+  }, 2000);
   setInterval(paint, 150);
 }
 
