@@ -4,7 +4,6 @@ const container = document.getElementById('extra-teams');
 const status = document.getElementById('extra-status');
 const rows = [];
 const scoreScope = document.body.dataset.scoreScope || 'manual';
-const visibleScope = scoreScope === 'manual' ? 'overall' : scoreScope;
 const showingGroundRoom = scoreScope === 'ground-games' && Boolean(location.hash);
 let onScoresRendered;
 let onScoreRequested;
@@ -25,7 +24,7 @@ function makeRow(index) {
       return;
     }
     gameNightScores.addPoints(index, 1, scoreScope);
-    const teams = gameNightScores.read(visibleScope);
+    const teams = gameNightScores.read(scoreScope);
     render(teams);
     status.textContent = teams[index].name + ' gained 1 point.';
   });
@@ -49,6 +48,6 @@ function render(teams) {
 }
 
 if (!showingGroundRoom) {
-  gameNightScores.subscribe(render, visibleScope);
-  render(gameNightScores.read(visibleScope));
+  gameNightScores.subscribe(render, scoreScope);
+  render(gameNightScores.read(scoreScope));
 }

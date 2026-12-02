@@ -4,7 +4,7 @@
 
 ## Scoreboard
 
-Choose **Ground Games** from the game menu and tap **+1** beside a team to record points from in-person games. Use **Create room** to show Ground Games scores on another screen. Open **Extra Points** to add a manual point and see overall totals. Each category has its own row on the Scoreboard, and points from both count toward the overall score.
+Choose **Ground Games** from the game menu and tap **+1** beside a team to record points from in-person games. Use **Create room** to show Ground Games scores on another screen. Open **Extra Points** to add and view manual points. Each category has its own row on the Scoreboard, and points from both count toward the overall score.
 
 To play structured rounds in **Ground Games**, use **Start round**, **Stop round**, or **Restart round**. Turn on the countdown for timed rounds. You can also enable automatic rounds after time runs out or let players score from the shared display.
 
