@@ -9,6 +9,7 @@ const context = wheel.getContext('2d');
 const colors = ['#473258', '#7863a1', '#354955', '#7a4674', '#46542c', '#565380', '#8a5369', '#2e6a65'];
 const turn = Math.PI * 2;
 let rotation = 0;
+let draft;
 
 function playerNames() {
   return input.value.split(/\r?\n/u).map(name => name.trim()).filter(Boolean);
@@ -49,23 +50,14 @@ function drawWheel(names) {
   }
 }
 
-function shuffledIndices(count) {
-  const indices = Array.from({length: count}, (_, index) => index);
-  for (let end = indices.length - 1; end > 0; end -= 1) {
-    const picked = Math.floor(Math.random() * (end + 1));
-    [indices[end], indices[picked]] = [indices[picked], indices[end]];
-  }
-  return indices;
-}
-
-function showTeams(teams) {
+function showTeams(teams, sizes) {
   const results = get('team-results');
   results.replaceChildren();
   teams.forEach((names, index) => {
     const card = document.createElement('article');
     card.className = 'result-team';
     const heading = document.createElement('h3');
-    heading.textContent = 'Team ' + (index + 1);
+    heading.textContent = 'Team ' + (index + 1) + ' · ' + names.length + '/' + sizes[index];
     const list = document.createElement('ul');
     names.forEach(name => {
       const item = document.createElement('li');
@@ -94,13 +86,14 @@ function showError(field, message) {
 }
 
 function refreshSetup() {
+  draft = undefined;
   const names = playerNames();
   get('player-count').textContent = names.length + (names.length === 1 ? ' player' : ' players');
   if (names.length >= 2) teamCount.max = names.length;
   else teamCount.removeAttribute('max');
   get('results').hidden = true;
   get('wheel-status').textContent = '';
-  spinButton.textContent = 'Spin and split teams';
+  spinButton.textContent = 'Spin for Team 1';
   clearError();
   drawWheel(names);
 }
@@ -122,16 +115,27 @@ get('wheel-setup').addEventListener('submit', async event => {
     return;
   }
 
-  const order = shuffledIndices(names.length);
-  const teams = Array.from({length: count}, () => []);
-  order.forEach((player, index) => teams[index % count].push(names[player]));
+  if (!draft || draft.complete) {
+    draft = {
+      teams: Array.from({length: count}, () => []),
+      sizes: Array.from({length: count}, (_, index) =>
+        Math.floor(names.length / count) + Number(index < names.length % count)),
+      remaining: names,
+      current: 0,
+      complete: false
+    };
+    get('results').hidden = true;
+  }
+  const {teams, sizes, remaining, current} = draft;
+  const lastTeam = teams.length - 1;
+  const pick = Math.floor(Math.random() * remaining.length);
+  drawWheel(remaining);
 
   input.disabled = teamCount.disabled = spinButton.disabled = true;
-  get('results').hidden = true;
-  get('wheel-status').textContent = 'Spinning…';
+  get('wheel-status').textContent = 'Picking for Team ' + (current + 1) + '…';
 
-  // Bring the center of the first pick's slice to the pointer at twelve o'clock.
-  const target = (270 - (order[0] + .5) * 360 / names.length + 360) % 360;
+  // Bring the selected slice to the pointer at twelve o'clock.
+  const target = (270 - (pick + .5) * 360 / remaining.length + 360) % 360;
   const distance = (target - rotation + 360) % 360;
   const end = rotation + 360 * 4 + distance;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && wheel.animate) {
@@ -143,10 +147,19 @@ get('wheel-setup').addEventListener('submit', async event => {
   }
   rotation = target;
   wheel.style.transform = 'rotate(' + rotation + 'deg)';
-  showTeams(teams);
-  get('wheel-status').textContent = names.length + ' players split into ' + teams.length + ' teams.';
+  const [player] = remaining.splice(pick, 1);
+  teams[current].push(player);
+  let status = player + ' joins Team ' + (current + 1) + '.';
+  if (teams[current].length === sizes[current]) draft.current += 1;
+  if (draft.current === lastTeam) {
+    teams[lastTeam] = remaining.splice(0);
+    draft.complete = true;
+    status += ' The remaining players make up Team ' + (lastTeam + 1) + '.';
+  }
+  showTeams(teams, sizes);
+  get('wheel-status').textContent = status;
   input.disabled = teamCount.disabled = spinButton.disabled = false;
-  spinButton.textContent = 'Spin again';
+  spinButton.textContent = draft.complete ? 'Start a new draw' : 'Spin for Team ' + (draft.current + 1);
 });
 
 refreshSetup();
