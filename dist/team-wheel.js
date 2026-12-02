@@ -3,6 +3,7 @@
 const get = id => document.getElementById(id);
 const input = get('players');
 const teamCount = get('team-count');
+const pickOrder = get('pick-order');
 const spinButton = get('spin');
 const wheel = get('wheel');
 const context = wheel.getContext('2d');
@@ -252,7 +253,9 @@ function updateDrawControls() {
   const progress = get('draw-progress');
   if (!draft) {
     spinButton.textContent = 'Pick one player for Team 1';
-    progress.textContent = 'Each spin picks one player. The remaining players fill the last team.';
+    progress.textContent = pickOrder.value === 'alternate'
+      ? 'Each spin picks one player for the next team in order.'
+      : 'Each spin picks one player. The remaining players fill the last team.';
     return;
   }
   if (draft.complete) {
@@ -287,6 +290,7 @@ async function drawPlayer(event) {
       sizes: Array.from({length: count}, (_, index) =>
         Math.floor(names.length / count) + Number(index < names.length % count)),
       remaining: names,
+      alternate: pickOrder.value === 'alternate',
       current: 0,
       complete: false
     };
@@ -298,7 +302,7 @@ async function drawPlayer(event) {
   const namesOnWheel = remaining.slice();
   drawWheel(namesOnWheel);
 
-  input.disabled = teamCount.disabled = spinButton.disabled = true;
+  input.disabled = teamCount.disabled = pickOrder.disabled = spinButton.disabled = true;
   get('wheel-status').textContent = 'Picking for Team ' + (current + 1) + '…';
 
   // Bring the selected slice to the pointer at twelve o'clock.
@@ -319,22 +323,28 @@ async function drawPlayer(event) {
   const [player] = remaining.splice(pick, 1);
   teams[current].push(player);
   let status = player + ' joins Team ' + (current + 1) + '.';
-  if (teams[current].length === sizes[current]) draft.current += 1;
-  if (draft.current === lastTeam) {
-    teams[lastTeam] = remaining.splice(0);
-    draft.complete = true;
-    status += ' The remaining players make up Team ' + (lastTeam + 1) + '.';
+  if (draft.alternate) {
+    draft.current = (current + 1) % teams.length;
+    draft.complete = remaining.length === 0;
+  } else {
+    if (teams[current].length === sizes[current]) draft.current += 1;
+    if (draft.current === lastTeam) {
+      teams[lastTeam] = remaining.splice(0);
+      draft.complete = true;
+      status += ' The remaining players make up Team ' + (lastTeam + 1) + '.';
+    }
   }
   showTeams(teams, sizes);
   publishScene(draft.complete ? {teams, sizes} : {names: namesOnWheel, rotation});
   get('wheel-status').textContent = status;
-  input.disabled = teamCount.disabled = spinButton.disabled = false;
+  input.disabled = teamCount.disabled = pickOrder.disabled = spinButton.disabled = false;
   updateDrawControls();
 }
 
 if (input) {
   input.addEventListener('input', refreshSetup);
   teamCount.addEventListener('input', refreshSetup);
+  pickOrder.addEventListener('change', refreshSetup);
   get('wheel-setup').addEventListener('submit', drawPlayer);
   get('create-room').addEventListener('click', createRoom);
   get('allow-display-spin').addEventListener('change', () => publishScene(scene));

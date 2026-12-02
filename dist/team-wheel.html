@@ -9,7 +9,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js"></script>
-  <script defer src="team-wheel.js?v=5"></script>
+  <script defer src="team-wheel.js?v=6"></script>
 </head>
 <body class="team-wheel">
   <main>
@@ -36,6 +36,11 @@
           <p class="field-note" id="player-count">0 players</p>
           <label for="team-count">Number of teams</label>
           <input id="team-count" type="number" min="2" step="1" value="2" inputmode="numeric" required>
+          <label for="pick-order">Pick order</label>
+          <select id="pick-order">
+            <option value="fill">Fill one team at a time</option>
+            <option value="alternate">Alternate teams</option>
+          </select>
           <p class="field-note error" id="wheel-error" role="alert" hidden></p>
           <button type="submit" id="spin">Pick one player for Team 1</button>
           <p class="field-note" id="draw-progress">Each spin picks one player. The remaining players fill the last team.</p>
