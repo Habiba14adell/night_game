@@ -213,10 +213,28 @@ function refreshSetup() {
   else teamCount.removeAttribute('max');
   get('results').hidden = true;
   get('wheel-status').textContent = '';
-  spinButton.textContent = 'Spin for Team 1';
+  updateDrawControls();
   clearError();
   drawWheel(names);
   publishScene({names, rotation});
+}
+
+function updateDrawControls() {
+  const progress = get('draw-progress');
+  if (!draft) {
+    spinButton.textContent = 'Pick one player for Team 1';
+    progress.textContent = 'Each spin picks one player. The remaining players fill the last team.';
+    return;
+  }
+  if (draft.complete) {
+    spinButton.textContent = 'Start a new draw';
+    progress.textContent = 'All teams are ready.';
+    return;
+  }
+  const team = draft.current + 1;
+  const spots = draft.sizes[draft.current] - draft.teams[draft.current].length;
+  spinButton.textContent = 'Pick one player for Team ' + team;
+  progress.textContent = 'Team ' + team + ' needs ' + spots + (spots === 1 ? ' more player.' : ' more players.');
 }
 
 async function drawPlayer(event) {
@@ -282,7 +300,7 @@ async function drawPlayer(event) {
   publishScene(draft.complete ? {teams, sizes} : {names: namesOnWheel, rotation});
   get('wheel-status').textContent = status;
   input.disabled = teamCount.disabled = spinButton.disabled = false;
-  spinButton.textContent = draft.complete ? 'Start a new draw' : 'Spin for Team ' + (draft.current + 1);
+  updateDrawControls();
 }
 
 if (input) {
