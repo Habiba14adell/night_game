@@ -75,6 +75,35 @@
     .game h3 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.65rem); line-height: 1.15; }
     .game p { margin: 6px 0 0; color: var(--muted); }
     .play { padding: 9px 16px; border-radius: 10px; background: var(--lime); color: #202517; font-weight: 800; }
+    .wheel-game { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .wheel-icon {
+      position: relative;
+      width: clamp(30px, 9vw, 56px);
+      aspect-ratio: 1;
+      border: 2px solid #a085c0;
+      border-radius: 50%;
+      background: conic-gradient(#aa8ced 0deg 60deg, #fc8db8 60deg 120deg, #daf574 120deg 180deg, #8065bb 180deg 240deg, #65cfbd 240deg 300deg, #f8b77d 300deg);
+      box-shadow: 0 4px 10px #100a19aa;
+    }
+    .wheel-icon::before {
+      content: "";
+      position: absolute;
+      inset: 35%;
+      border: 2px solid #dfcee9;
+      border-radius: 50%;
+      background: #252032;
+    }
+    .wheel-icon::after {
+      content: "";
+      position: absolute;
+      top: -12%;
+      left: 36%;
+      width: 28%;
+      height: 29%;
+      background: #faf6ff;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    @media (max-width: 380px) { .wheel-game { gap: 8px; } }
   </style>
 </head>
 <body>
@@ -96,7 +125,8 @@
           </a>
         </li>
         <li>
-          <a class="game" href="dist/team-wheel.html" aria-labelledby="wheel-title wheel-play" aria-describedby="wheel-description">
+          <a class="game wheel-game" href="dist/team-wheel.html" aria-labelledby="wheel-title wheel-play" aria-describedby="wheel-description">
+            <span class="wheel-icon" aria-hidden="true"></span>
             <div>
               <h3 id="wheel-title">Team Wheel</h3>
               <p id="wheel-description">Enter everyone’s names and spin to split the group into teams.</p>
