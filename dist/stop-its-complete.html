@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Stop! It’s Complete · Host</title>
+<link rel="stylesheet" href="game.css?v=6">
+<script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
+<script defer src="relay.js?v=1"></script>
+<script defer src="game.js?v=6"></script>
+</head>
+<body data-page="host"><main>
+<header><span class="brand">◆ STOP!</span><span>Host controls</span></header>
+<h1>Stop! <em>It’s Complete</em></h1>
+<section><h2>Display room</h2>
+<p id="connection" role="status">Create a room to link your display.</p>
+<button id="create">Create room</button>
+<div id="share" hidden><label for="link">Display link</label>
+<div class="actions"><input id="link" readonly><button id="copy">Copy link</button></div>
+<a id="open-display" target="_blank" rel="noopener noreferrer">Open display</a>
+<span id="copy-status" role="status"></span></div>
+</section>
+<div id="controls" class="host-grid" hidden>
+<section><h2>Round controls</h2>
+<label for="language">Letter language</label>
+<select id="language"><option value="en">English</option><option value="ar" lang="ar">العربية</option></select>
+<div class="timer-setting">
+<label for="duration">Round timer (seconds)</label>
+<input id="duration" type="number" inputmode="numeric" value="30" min="1" max="600" step="1" required aria-describedby="timer-hint">
+<small id="timer-hint">Enter 1–600 seconds before starting a round.</small>
+</div>
+<div class="preview"><b id="letter">—</b><div><div id="category">Category</div><span id="category-ar" lang="ar"></span></div><strong id="clock">0:30</strong></div>
+<p id="round-status" role="status">Ready to play</p>
+<div class="actions"><button id="start">Start round</button><button id="stop" class="secondary" disabled>Stop round</button></div>
+</section>
+<section><h2>Team scores</h2>
+<label class="scoring-option"><input id="allow-display-scoring" type="checkbox"> Let players tap to score on the display</label>
+<div id="scores" class="scores"></div>
+<button type="button" id="add-team" class="secondary">Add team</button></section>
+</div></main></body></html>
