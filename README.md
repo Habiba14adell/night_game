@@ -6,4 +6,6 @@ Anyone with the display link can view that room. The room and scores last while 
 
 ## GitHub Pages
 
-Push this repository to GitHub on the `main` branch and select **GitHub Actions** under **Settings → Pages → Source**. Run **Publish game to GitHub Pages** from the Actions tab if the initial push happened before Pages was enabled. The workflow publishes `dist/` without a build.
+With **Deploy from a branch**, select `main` and `/(root)` under **Settings → Pages**. The root page opens the game in `dist/`.
+
+With **GitHub Actions** selected as the source, the included **Publish game to GitHub Pages** workflow publishes `dist/` directly.
