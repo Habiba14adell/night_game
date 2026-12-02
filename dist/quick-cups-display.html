@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Quick Cups Stack · Display</title>
-  <link rel="stylesheet" href="game.css?v=6">
+  <link rel="stylesheet" href="game.css?v=7">
   <link rel="stylesheet" href="quick-cups.css?v=3">
   <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
-  <script defer src="quick-cups.js?v=3"></script>
+  <script defer src="timer-chime.js"></script>
+  <script defer src="quick-cups.js?v=4"></script>
 </head>
 <body class="cups-display">
   <main>
-    <header><span class="brand">◆ Quick Cups Stack</span><span id="room-status" role="status">Connecting to the room…</span></header>
+    <header><span class="brand">◆ Quick Cups Stack</span><span id="room-status" role="status">Connecting to the room…</span><button id="timer-sound" class="secondary" type="button" aria-pressed="false">Enable sound</button></header>
     <div class="cups-layout">
       <section class="stack-stage" aria-labelledby="stack-heading">
         <h1 id="stack-heading">Ready to stack?</h1>

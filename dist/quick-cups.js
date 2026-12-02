@@ -70,6 +70,7 @@ function startCupsHost(next) {
   let inPlay = false;
   let deadline = null;
   let stoppedTime = null;
+  let timedOut = false;
   let room;
   let revision = 0;
 
@@ -84,7 +85,7 @@ function startCupsHost(next) {
   function snapshot() {
     return {
       type: 'cups-state', revision: ++revision, pattern, round, inPlay,
-      mode: roundMode ?? difficulty.value,
+      mode: roundMode ?? difficulty.value, timedOut,
       time: currentTime(), status: roundStatus.textContent,
       teams: teams.map(team => ({name: nameOf(team), points: team.points}))
     };
@@ -101,10 +102,12 @@ function startCupsHost(next) {
     teams.forEach(team => { team.award.disabled = !inPlay; });
   }
 
-  function finish(message) {
+  function finish(message, expired = false) {
     stoppedTime = currentTime();
     deadline = null;
     inPlay = false;
+    timedOut = expired;
+    timerChime.observe(round, false, timedOut);
     roundStatus.textContent = message;
     renderClock(stoppedTime);
     refreshControls();
@@ -114,7 +117,7 @@ function startCupsHost(next) {
   function refreshTime() {
     if (deadline === null) return;
     const time = currentTime();
-    if (time === 0) finish('Time’s up. No point this round.');
+    if (time === 0) finish('Time’s up. No point this round.', true);
     else renderClock(time);
   }
 
@@ -144,12 +147,17 @@ function startCupsHost(next) {
   next.addEventListener('click', () => {
     if (inPlay || (timerOption.checked && !duration.reportValidity())) return;
     inPlay = true;
+    timedOut = false;
     stoppedTime = null;
     deadline = timerOption.checked ? performance.now() + duration.valueAsNumber * 1000 : null;
     roundMode = difficulty.value;
     const choices = patternsFor(modes[roundMode]).filter(candidate => candidate !== pattern);
     pattern = choices[Math.floor(Math.random() * choices.length)];
     get('stack-heading').textContent = 'Round ' + ++round;
+    if (deadline !== null) {
+      void timerChime.enable();
+      timerChime.observe(round, true, false);
+    }
     get('stack-guide').textContent = 'Copy this stack with your cups.';
     renderStack(pattern);
     renderClock(currentTime());
@@ -209,6 +217,7 @@ function startCupsHost(next) {
 }
 
 function startCupsDisplay() {
+  timerChime.bind(get('timer-sound'));
   const parts = location.hash.slice(1).split('.');
   if (parts.length !== 2 || parts.some(part => !displayRoomId.test(part))) {
     setRoomStatus('Open the display link from the Quick Cups host.');
@@ -230,6 +239,7 @@ function startCupsDisplay() {
     if (state?.type !== 'cups-state' || state.revision <= revision) return;
     revision = state.revision;
     lastSeen = performance.now();
+    timerChime.observe(state.round, state.inPlay && state.time > 0, state.timedOut === true);
     setRoomStatus('Live display');
     if (state.pattern && state.pattern !== shownPattern) {
       shownPattern = state.pattern;

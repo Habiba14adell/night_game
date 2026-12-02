@@ -104,6 +104,7 @@ function startHost() {
   function refresh() {
     const time = currentTime();
     const running = !!round.number && !round.stopped && time > 0;
+    timerChime.observe(round.number, running, !!round.number && !round.stopped && time === 0);
     const second = Math.ceil(time / 1000);
     renderRound(round, time);
     durationInput.disabled = get('language').disabled = running;
@@ -170,6 +171,7 @@ function startHost() {
 
   get('start').addEventListener('click', () => {
     if (!durationInput.validity.valid || (round.number && !round.stopped && currentTime() > 0)) return;
+    void timerChime.enable();
     const language = get('language').value;
     round = {
       number: round.number + 1,
@@ -256,6 +258,7 @@ function startHost() {
 }
 
 function startDisplay() {
+  timerChime.bind(get('timer-sound'));
   const parts = location.hash.slice(1).split('.');
   const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
   if (parts.length !== 2 || parts.some(part => !uuid.test(part))) {
@@ -302,6 +305,8 @@ function startDisplay() {
     setConnection('Live display');
     round = state.round;
     time = state.time;
+    timerChime.observe(round.number, !!round.number && !round.stopped && time > 0,
+      !!round.number && !round.stopped && time === 0);
     const canScore = state.displayScoring === true;
     get('tap-to-score').hidden = !canScore;
     deadline = round.number && !round.stopped ? performance.now() + time : undefined;
