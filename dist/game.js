@@ -7,6 +7,7 @@ const categories = [
 ];
 const alphabets = { en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ar: 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي' };
 const defaultDuration = 30000;
+const maxTeams = 4;
 const displayPage = new URL('display.html', document.currentScript.src);
 const get = id => document.getElementById(id);
 const setConnection = message => { get('connection').textContent = message; };
@@ -53,7 +54,7 @@ function teamRow() {
 }
 
 function startHost() {
-  const teams = [{ name: 'Team 1', score: 0 }, { name: 'Team 2', score: 0 }];
+  const teams = [];
   const durationInput = get('duration');
   const selectedDuration = () => durationInput.validity.valid ? durationInput.valueAsNumber * 1000 : defaultDuration;
   let round = { number: 0 };
@@ -99,7 +100,11 @@ function startHost() {
     }
   }
 
-  teams.forEach((team, index) => {
+  function addTeam() {
+    if (teams.length >= maxTeams) return;
+    const index = teams.length;
+    const team = { name: 'Team ' + (index + 1), score: 0 };
+    teams.push(team);
     const row = teamRow();
     const name = document.createElement('input');
     name.value = team.name;
@@ -130,6 +135,21 @@ function startHost() {
     minus.className = 'secondary';
     minus.disabled = true;
     row.append(name, minus, score, button('+', 1));
+    return name;
+  }
+
+  addTeam();
+  addTeam();
+  const addTeamButton = get('add-team');
+  addTeamButton.addEventListener('click', () => {
+    const name = addTeam();
+    if (!name) return;
+    if (teams.length === maxTeams) {
+      addTeamButton.disabled = true;
+      addTeamButton.textContent = 'Maximum of four teams';
+    }
+    name.focus();
+    broadcast();
   });
 
   durationInput.addEventListener('input', refresh);
@@ -221,14 +241,17 @@ function startDisplay() {
   }
   const [id, secret] = parts;
   const retry = get('retry');
-  const cards = Array.from({length: 2}, () => {
+  const cards = [];
+  function addScoreCard() {
     const row = teamRow();
     const name = document.createElement('span');
     name.dir = 'auto';
     const score = document.createElement('strong');
     row.append(name, score);
-    return { name, score };
-  });
+    const card = { name, score };
+    cards.push(card);
+    return card;
+  }
   let round;
   let time = defaultDuration;
   let deadline;
@@ -253,8 +276,9 @@ function startDisplay() {
     time = state.time;
     deadline = round.number && !round.stopped ? performance.now() + time : undefined;
     state.teams.forEach((team, index) => {
-      cards[index].name.textContent = team.name;
-      cards[index].score.textContent = team.score;
+      const card = cards[index] ?? addScoreCard();
+      card.name.textContent = team.name;
+      card.score.textContent = team.score;
     });
     paint();
   }
