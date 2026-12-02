@@ -1,0 +1,40 @@
+.cups-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+.stack-stage {
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 60%, #3d2c4d, var(--panel) 74%);
+}
+.stack-stage p { margin-top: 0; }
+.cup-stack { margin: 22px auto; width: min(100%, 390px); }
+.cup-row { display: flex; justify-content: center; gap: 5px; }
+.cup-row + .cup-row { margin-top: 3px; }
+.cup {
+  display: grid;
+  place-items: center;
+  width: min(29%, 112px);
+  aspect-ratio: 1.25;
+  clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+  border-bottom: 5px solid #ffffff55;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(110deg, #ffffff30, transparent 55%, #00000030), var(--cup-color);
+  color: white;
+  font-weight: 900;
+  font-size: clamp(1.25rem, 6vw, 2.6rem);
+  text-shadow: 0 2px 4px #0009;
+}
+.cup-red { --cup-color: #c52247; }
+.cup-blue { --cup-color: #205cf5; }
+#next-stack { min-width: min(100%, 220px); }
+.cup-teams { display: grid; gap: 12px; }
+.cup-team {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.cup-team label { grid-column: 1 / -1; margin: 0; }
+.cup-team output { align-self: center; min-width: 2ch; text-align: center; color: var(--lime); font-size: 1.75rem; font-weight: 850; }
+.cup-team button { grid-column: 1 / -1; overflow-wrap: anywhere; }
+#round-status { min-height: 3em; margin-bottom: 0; }
+@media (max-width: 690px) { .cups-layout { grid-template-columns: 1fr; } }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Cups Stack · Family Games</title>
+  <link rel="stylesheet" href="game.css?v=6">
+  <link rel="stylesheet" href="quick-cups.css">
+  <script defer src="quick-cups.js"></script>
+</head>
+<body>
+  <main>
+    <header><a class="brand" href="../">◆ Family Games</a></header>
+    <h1>Quick Cups <em>Stack</em></h1>
+    <div class="cups-layout">
+      <section class="stack-stage" aria-labelledby="stack-heading">
+        <h2 id="stack-heading">Ready to stack?</h2>
+        <p id="stack-guide">Give each team three red cups and three blue cups.</p>
+        <div id="stack" class="cup-stack" aria-label="Target cup stack" hidden></div>
+        <button id="next-stack" type="button">Start round</button>
+      </section>
+      <section class="cup-scoreboard" aria-labelledby="cup-scores">
+        <h2 id="cup-scores">Team scores</h2>
+        <div class="cup-teams">
+          <div class="cup-team">
+            <label for="team-one">Team 1 name</label>
+            <input id="team-one" value="Team 1" maxlength="24" dir="auto">
+            <output id="score-one" aria-label="Team 1 score">0</output>
+            <button id="award-one" type="button" disabled>Team 1 finished first</button>
+          </div>
+          <div class="cup-team">
+            <label for="team-two">Team 2 name</label>
+            <input id="team-two" value="Team 2" maxlength="24" dir="auto">
+            <output id="score-two" aria-label="Team 2 score">0</output>
+            <button id="award-two" type="button" disabled>Team 2 finished first</button>
+          </div>
+        </div>
+        <p id="round-status" role="status">Start a round when both teams are ready.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
