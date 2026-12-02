@@ -4,7 +4,7 @@
 
 ## Scoreboard
 
-Open **Extra Points** and tap **+1** beside a team to record points from in-person games. These count toward the overall score and appear under **Manual adjustments**.
+Open **Ground Games** and tap **+1** beside a team to add extra points from in-person games. The page shows Ground Games points only. New points also count toward the overall score and appear in the **Ground Games** row. Previously recorded extra points remain under **Manual adjustments**.
 
 The score display shows zero for every team until you press **Finish race** on the Scoreboard. The display then counts up team totals and reveals the winner with confetti. Tap **Enable sound** on the display before finishing to hear drums and a heartbeat during the count, followed by the winner music.
 

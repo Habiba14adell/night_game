@@ -10,7 +10,8 @@ const gameNightScores = (() => {
     {id: 'stop-its-complete', name: 'Stop! It’s Complete'},
     {id: 'quick-cups', name: 'Quick Cups Stack'},
     {id: 'find-it-fast', name: 'Find It Fast'},
-    {id: 'act-it-out', name: 'Act It Out'}
+    {id: 'act-it-out', name: 'Act It Out'},
+    {id: 'ground-games', name: 'Ground Games'}
   ];
   const memory = new Map();
   let storage;
