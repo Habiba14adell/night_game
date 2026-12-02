@@ -3,10 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=dist/index.html">
-  <title>Stop! It’s Complete</title>
+  <meta name="description" content="A place to play games together.">
+  <title>Family Games</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #15131c;
+      --surface: #211f2b;
+      --border: #43394e;
+      --text: #faf6ff;
+      --muted: #c8bfd3;
+      --lime: #dcfb70;
+      --pink: #ffb6d5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(ellipse at 90% 0%, #382440, transparent 55%), var(--background);
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main { width: min(1120px, 100%); margin-inline: auto; padding: clamp(16px, 5vw, 64px); }
+    .welcome {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: clamp(12px, 3vw, 32px);
+      align-items: center;
+      margin-bottom: clamp(18px, 4vw, 38px);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.8rem, 9vw, 6.8rem);
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+    h1 span { display: block; color: var(--lime); }
+    .portrait {
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 50% 60%, #543868, transparent 70%),
+                  radial-gradient(#ffffff25 1px, transparent 1px) 0 0 / 14px 14px, #2e243b;
+    }
+    .portrait img { display: block; width: 100%; height: clamp(180px, 35vw, 370px); object-fit: contain; }
+    .games h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    .game-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+    .game {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      height: 100%;
+      padding: clamp(14px, 3vw, 24px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .game:hover { border-color: var(--lime); }
+    .game:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
+    .game h3 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.65rem); line-height: 1.15; }
+    .game p { margin: 6px 0 0; color: var(--muted); }
+    .play { padding: 9px 16px; border-radius: 10px; background: var(--lime); color: #202517; font-weight: 800; }
+  </style>
 </head>
 <body>
-  <p><a href="dist/index.html">Open Stop! It’s Complete</a></p>
+  <main>
+    <header class="welcome">
+      <h1>Family <span>Games</span></h1>
+      <div class="portrait"><img src="dist/game-mascot.png" alt="Illustrated portrait holding a lime game tile" decoding="async"></div>
+    </header>
+    <section class="games" aria-labelledby="games-heading">
+      <h2 id="games-heading">Choose a game</h2>
+      <ul class="game-list">
+        <li>
+          <a class="game" href="dist/index.html" aria-labelledby="stop-title stop-play" aria-describedby="stop-description">
+            <div>
+              <h3 id="stop-title">Stop! It’s Complete</h3>
+              <p id="stop-description">Pick a language and race the timer to find a word for the letter and category.</p>
+            </div>
+            <span class="play" id="stop-play">Play</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>
