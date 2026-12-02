@@ -3,8 +3,8 @@
 const totals = document.getElementById('totals');
 const addTeam = document.getElementById('add-team');
 const resetScores = document.getElementById('reset-scores');
-const winner = document.getElementById('overall-winner');
-const combinedPoints = document.getElementById('combined-points');
+let winner = document.getElementById('overall-winner');
+let combinedPoints = document.getElementById('combined-points');
 const gameHead = document.getElementById('game-score-head');
 const gameBody = document.getElementById('game-score-body');
 const rows = [];
@@ -60,14 +60,43 @@ function render(teams) {
     row.plus.setAttribute('aria-label', 'Add one point to ' + team.name);
   });
   addTeam.disabled = teams.length >= 4;
-  const summary = gameNightScores.summarize(teams);
-  combinedPoints.textContent = summary.total;
-  if (winner.textContent !== summary.label) winner.textContent = summary.label;
+  renderStandings(teams);
   renderBreakdown(teams);
   room?.send(snapshot(teams));
 }
 
+function renderStandings(teams) {
+  // Cached versions of the page can have the table but lack the summary fields.
+  if (!winner) {
+    winner = document.createElement('p');
+    winner.id = 'overall-winner';
+    winner.setAttribute('role', 'status');
+    totals.before(winner);
+  }
+  if (!combinedPoints) {
+    const line = document.createElement('p');
+    combinedPoints = document.createElement('strong');
+    combinedPoints.id = 'combined-points';
+    line.append('Combined points ', combinedPoints);
+    totals.before(line);
+  }
+  const summary = gameNightScores.summarize?.(teams) ?? summarizeLegacy(teams);
+  combinedPoints.textContent = summary.total;
+  if (winner.textContent !== summary.label) winner.textContent = summary.label;
+}
+
+function summarizeLegacy(teams) {
+  const total = teams.reduce((sum, team) => sum + team.points, 0);
+  const highest = Math.max(...teams.map(team => team.points));
+  const leaders = teams.filter(team => team.points === highest).map(team => team.name);
+  const label = highest === 0 ? 'No points yet' : leaders.length === 1
+    ? 'Winning team: ' + leaders[0] + ' (' + highest + ')'
+    : 'Tied for first: ' + leaders.join(', ') + ' (' + highest + ' each)';
+  return {total, label};
+}
+
 function renderBreakdown(teams) {
+  if (!gameHead || !gameBody || !gameNightScores.games) return;
   const header = document.createElement('tr');
   header.append(cell('th', 'Game', 'col'));
   teams.forEach(team => header.append(cell('th', team.name, 'col')));
