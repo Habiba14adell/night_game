@@ -12,4 +12,18 @@
 .find-board p { margin: 0; }
 .find-display .find-layout { grid-template-columns: minmax(0, 1fr); }
 .find-display .find-board { display: grid; align-content: center; min-height: min(55dvh, 450px); }
+.find-portrait { display: none; }
+.find-display .find-board-with-portrait {
+  grid-template-columns: minmax(0, 1fr) minmax(72px, 25%);
+  align-items: center;
+  gap: clamp(10px, 3vw, 32px);
+}
+.find-display .find-portrait {
+  display: block;
+  width: 100%;
+  max-height: min(44dvh, 340px);
+  object-fit: contain;
+  border-radius: 14px;
+}
+.find-display .find-brief { overflow-wrap: anywhere; }
 @media (max-width: 750px) { .find-layout { grid-template-columns: minmax(0, 1fr); } }
