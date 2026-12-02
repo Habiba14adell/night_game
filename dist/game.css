@@ -42,19 +42,36 @@ a { color: var(--lime); }
 .team { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 8px; border-radius: 12px; background: var(--bg); }
 .team strong { min-width: 2ch; text-align: center; color: var(--lime); font-size: 1.5rem; }
 .team button { min-width: 44px; padding: 8px; }
-.board { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .85fr); gap: clamp(12px, 2vw, 20px); margin-bottom: 14px; }
-.game-mascot { width: 100%; height: clamp(160px, 35vh, 380px); object-fit: contain; object-position: center bottom; align-self: end; filter: drop-shadow(0 8px 16px #0e071888); }
-.big-letter { display: grid; place-items: center; min-height: clamp(160px, 35vh, 380px); border-radius: 15px; background: radial-gradient(#ffffff25 1px, transparent 1px) 0 0 / 14px 14px, #352642; color: var(--lime); font-size: clamp(6rem, 22vw, 15rem); line-height: 1; font-weight: 900; }
+[data-page="display"] main {
+  display: grid;
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+  gap: clamp(8px, 1.5dvh, 18px);
+  height: 100dvh;
+  max-width: 1440px;
+  padding: clamp(8px, 2.4dvh, 28px) clamp(10px, 3vw, 36px);
+}
+[data-page="display"] header { padding-bottom: clamp(4px, 1dvh, 12px); }
+[data-page="display"] h1 { margin: 0; font-size: clamp(1.65rem, min(5.5vw, 7dvh), 4rem); }
+[data-page="display"] section { padding: clamp(8px, 2dvh, 22px); }
+.board { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .85fr); gap: clamp(8px, 2vw, 20px); }
+.mascot-space { position: relative; min-width: 0; min-height: min(54px, 13dvh); }
+.game-mascot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 8px 16px #0e071888); }
+.big-letter { display: grid; place-items: center; border-radius: 15px; background: radial-gradient(#ffffff25 1px, transparent 1px) 0 0 / 14px 14px, #352642; color: var(--lime); font-size: clamp(3.25rem, min(20vw, 32dvh), 15rem); line-height: 1.05; font-weight: 900; }
 .clues { align-self: center; }
-.clues h2 { font-size: clamp(1.4rem, 4vw, 3.3rem); line-height: 1.1; margin: 0; }
-.clues #category-ar { font-size: clamp(1.15rem, 3vw, 2.5rem); }
-.big-clock { font-size: clamp(2.6rem, 8vw, 6rem); font-weight: 900; }
+.clues p { margin: 0 0 clamp(4px, 1.4dvh, 14px); }
+.clues h2 { font-size: clamp(1.15rem, min(4vw, 6dvh), 3.3rem); line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.clues #category-ar { font-size: clamp(1rem, min(3vw, 4.5dvh), 2.5rem); }
+.big-clock { font-size: clamp(2rem, min(7vw, 10dvh), 6rem); line-height: 1.1; font-weight: 900; }
+.scoreboard h2 { margin-bottom: clamp(4px, 1dvh, 10px); }
 .display-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.display-scores .team { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 14px; font-size: clamp(1rem, 2.8vw, 2rem); overflow-wrap: anywhere; }
-.display-scores strong { font-size: clamp(1.6rem, 5vw, 3.5rem); }
+.display-scores .team { grid-template-columns: minmax(0, 1fr) auto; padding: clamp(4px, 1.25dvh, 12px); font-size: clamp(.9rem, min(2.8vw, 4dvh), 2rem); overflow-wrap: anywhere; }
+.display-scores strong { font-size: clamp(1.25rem, min(5vw, 6dvh), 3.5rem); line-height: 1.15; }
 @media (max-width: 720px) { .host-grid { grid-template-columns: 1fr; } }
-@media (max-width: 650px) {
-  .board { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); }
-  .big-letter { grid-column: 1 / -1; min-height: 115px; }
-  .game-mascot { height: clamp(120px, 42vw, 200px); }
+@media (max-width: 650px) and (orientation: portrait) {
+  .board { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); grid-template-rows: auto minmax(min-content, 1fr); }
+  .big-letter { grid-column: 1 / -1; font-size: clamp(3.25rem, min(32vw, 25dvh), 10rem); }
+}
+@media (max-width: 420px) and (max-height: 520px) {
+  .big-letter { font-size: clamp(2.5rem, 17dvh, 5rem); }
+  .display-scores .team { gap: 4px; }
 }

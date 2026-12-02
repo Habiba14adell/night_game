@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>Stop! It’s Complete · Display</title>
-<link rel="stylesheet" href="game.css?v=2">
+<link rel="stylesheet" href="game.css?v=3">
 <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
 <script defer src="relay.js?v=1"></script>
 <script defer src="game.js?v=4"></script>
@@ -15,7 +15,7 @@
 <div class="clues"><p id="round-status" role="status">Waiting for the host</p>
 <h2 id="category">Category</h2><div id="category-ar" lang="ar"></div>
 <div id="clock" class="big-clock" aria-label="Time remaining">0:30</div></div>
-<img class="game-mascot" src="game-mascot.png" alt="" decoding="async">
+<div class="mascot-space"><img class="game-mascot" src="game-mascot.png" alt="" decoding="async"></div>
 </section>
-<section><h2>Team scores</h2><div id="scores" class="scores display-scores"></div></section>
+<section class="scoreboard"><h2>Team scores</h2><div id="scores" class="scores display-scores"></div></section>
 </main></body></html>
