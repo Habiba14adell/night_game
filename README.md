@@ -1,6 +1,6 @@
-# Family Games
+# Game Night: No Chill
 
-[Open Family Games](https://habiba14adell.github.io/night_game/index.html)
+[Open Game Night: No Chill](https://habiba14adell.github.io/night_game/index.html)
 
 ## Stop! It’s Complete
 
