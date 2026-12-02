@@ -1,6 +1,10 @@
 .find-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; }
 .find-setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .host-heading { margin: 20px 0 8px; }
+.round-option { margin: 12px 0 0; }
+.find-game button.team { border: 1px solid var(--lime); color: var(--text); text-align: start; font-weight: inherit; }
+.find-game button.team:disabled { opacity: 1; border-color: transparent; }
+.find-game button.team:not(:disabled):hover { background: #30263d; }
 .award { width: 100%; margin-top: 6px; overflow-wrap: anywhere; }
 .find-game { display: grid; gap: 14px; align-content: start; }
 .find-board { text-align: center; background: radial-gradient(ellipse at 48% 60%, #3c2b4d, var(--panel) 75%); }

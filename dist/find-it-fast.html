@@ -6,12 +6,13 @@
   <meta name="referrer" content="no-referrer">
   <title>Find It Fast · Family Games</title>
   <link rel="stylesheet" href="game.css?v=8">
-  <link rel="stylesheet" href="find-it-fast.css">
+  <link rel="stylesheet" href="find-it-fast.css?v=2">
   <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="timer-chime.js?v=2"></script>
-  <script defer src="find-it-fast.js"></script>
+  <script defer src="prompt-game.js"></script>
+  <script defer src="find-it-fast.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -28,7 +29,9 @@
         <div><label for="duration">Round timer (seconds)</label><input id="duration" type="number" min="1" max="600" step="1" value="30" required></div>
       </div>
       <button id="start" type="button">Start round</button>
+      <label class="scoring-option round-option"><input id="auto-start" type="checkbox"> Auto-start next round after 5 seconds</label>
       <h2 class="host-heading">Award the point</h2>
+      <label class="scoring-option"><input id="display-scoring" type="checkbox"> Let players score from the display</label>
       <div class="find-setup">
         <div><label for="team-0">Team 1 name</label><input id="team-0" value="Team 1" dir="auto" maxlength="24"><button class="secondary award" id="award-0" type="button" disabled>Team 1 found it</button></div>
         <div><label for="team-1">Team 2 name</label><input id="team-1" value="Team 2" dir="auto" maxlength="24"><button class="secondary award" id="award-1" type="button" disabled>Team 2 found it</button></div>
@@ -45,14 +48,16 @@
     <div class="find-game">
       <section class="find-board" aria-label="Current clue">
         <p id="round-status" role="status">Waiting to start</p>
+        <p id="next-round-status" hidden></p>
         <h2 id="clue" dir="auto">Ready to look?</h2>
         <div id="clock" class="big-clock" aria-label="Time remaining" hidden></div>
       </section>
       <section aria-labelledby="scores-heading">
         <h2 id="scores-heading">Team scores</h2>
+        <p id="score-hint" hidden>Tap the team that found it first.</p>
         <div class="scores display-scores">
-          <div class="team"><span id="name-0" dir="auto">Team 1</span><strong id="score-0">0</strong></div>
-          <div class="team"><span id="name-1" dir="auto">Team 2</span><strong id="score-1">0</strong></div>
+          <button class="team" id="display-award-0" type="button" disabled><span id="name-0" dir="auto">Team 1</span><strong id="score-0">0</strong></button>
+          <button class="team" id="display-award-1" type="button" disabled><span id="name-1" dir="auto">Team 2</span><strong id="score-1">0</strong></button>
         </div>
       </section>
     </div>

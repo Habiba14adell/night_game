@@ -45,6 +45,8 @@ Choose an English or Egyptian Arabic prompt and start the timer. Tap **Reveal pr
 
 ## Shared displays and sound
 
+All timed games offer **Auto-start next round** and optional scoring from the shared display. The host still starts the first round and can turn either option off.
+
 1. Open a game on your phone and select **Create room**.
 2. Copy the **Display link** and open it on the other screen.
 3. Keep the host page open while you play.
