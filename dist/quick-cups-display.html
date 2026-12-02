@@ -6,12 +6,12 @@
   <meta name="referrer" content="no-referrer">
   <title>Quick Cups Stack · Display</title>
   <link rel="stylesheet" href="game.css?v=8">
-  <link rel="stylesheet" href="quick-cups.css?v=3">
+  <link rel="stylesheet" href="quick-cups.css?v=4">
   <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
   <script defer src="timer-chime.js?v=2"></script>
-  <script defer src="quick-cups.js?v=6"></script>
+  <script defer src="quick-cups.js?v=7"></script>
 </head>
 <body class="cups-display">
   <main>
@@ -27,9 +27,10 @@
       </section>
       <section class="cup-scoreboard" aria-labelledby="cup-scores">
         <h2 id="cup-scores">Team scores</h2>
+        <p id="display-score-hint" hidden>Tap the team that finished first to award 1 point.</p>
         <div class="cup-teams">
-          <div class="cup-team"><span id="name-one" dir="auto">Team 1</span><strong id="score-one">0</strong></div>
-          <div class="cup-team"><span id="name-two" dir="auto">Team 2</span><strong id="score-two">0</strong></div>
+          <button id="award-one" class="cup-team" type="button" disabled><span id="name-one" dir="auto">Team 1</span><strong id="score-one">0</strong></button>
+          <button id="award-two" class="cup-team" type="button" disabled><span id="name-two" dir="auto">Team 2</span><strong id="score-two">0</strong></button>
         </div>
       </section>
     </div>

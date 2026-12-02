@@ -48,5 +48,8 @@
 .cups-display .cups-layout { margin-top: 16px; }
 .cups-display .stack-stage h1 { margin: 4px 0 12px; font-size: clamp(1.8rem, 5vw, 3.4rem); }
 .cups-display .cup-team { align-items: center; font-size: clamp(1.1rem, 3vw, 1.8rem); overflow-wrap: anywhere; }
+.cups-display button.cup-team { border: 1px solid var(--lime); color: var(--text); text-align: start; }
+.cups-display button.cup-team:disabled { opacity: 1; border-color: transparent; }
+.cups-display button.cup-team:not(:disabled):hover { background: #30263d; }
 .cups-display .cup-team strong { color: var(--lime); font-size: clamp(1.6rem, 5vw, 3rem); }
 @media (max-width: 690px) { .cups-layout { grid-template-columns: 1fr; } }

@@ -69,6 +69,7 @@ function startCupsHost(next) {
   const difficulty = get('cups-difficulty');
   const timerOption = get('use-timer');
   const autoStart = get('auto-start');
+  const displayScoring = get('allow-display-scoring');
   const duration = get('cup-duration');
   const roundStatus = get('round-status');
   const teams = teamKeys.map((key, index) => ({
@@ -97,6 +98,7 @@ function startCupsHost(next) {
   function snapshot() {
     return {
       type: 'cups-state', revision: ++revision, pattern, round, inPlay,
+      displayScoring: displayScoring.checked,
       mode: roundMode ?? difficulty.value, timedOut,
       time: currentTime(), status: roundStatus.textContent,
       nextIn: nextAt === null ? null : timeLeft(nextAt),
@@ -146,6 +148,14 @@ function startCupsHost(next) {
     renderNextRound(nextAt);
   }
 
+  function awardPoint(team) {
+    refreshTime();
+    if (!inPlay) return false;
+    team.score.value = ++team.points;
+    finish(nameOf(team) + ' wins round ' + round + ' and gets 1 point.');
+    return true;
+  }
+
   teams.forEach(team => {
     team.name.addEventListener('input', () => {
       team.award.textContent = nameOf(team) + ' finished first';
@@ -154,13 +164,10 @@ function startCupsHost(next) {
     });
     team.name.addEventListener('blur', () => { team.name.value = nameOf(team); });
     team.award.addEventListener('click', () => {
-      refreshTime();
-      if (!inPlay) return;
-      team.score.value = ++team.points;
-      finish(nameOf(team) + ' wins round ' + round + ' and gets 1 point.');
-      next.focus();
+      if (awardPoint(team)) next.focus();
     });
   });
+  displayScoring.addEventListener('change', broadcast);
 
   difficulty.addEventListener('change', () => {
     const {cups, blue} = modes[difficulty.value];
@@ -228,6 +235,11 @@ function startCupsHost(next) {
     }
 
     room = openDisplayRoom('quick-cups', id, secret, true, (message, route) => {
+      if (message?.type === 'cups-award') {
+        const team = teams[teamKeys.indexOf(message.team)];
+        if (displayScoring.checked && message.round === round && team) awardPoint(team);
+        return;
+      }
       if (message?.type !== 'cups-ready') return;
       lastViewer = performance.now();
       room.send(snapshot(), route);
@@ -266,15 +278,24 @@ function startCupsDisplay() {
   let nextAt = null;
   let relayReady = false;
   let lastSeen = -Infinity;
+  let round = 0;
+  const scoreButtons = teamKeys.map(key => get('award-' + key));
+
+  function allowScoring(allowed) {
+    get('display-score-hint').hidden = !allowed;
+    scoreButtons.forEach(button => { button.disabled = !allowed; });
+  }
 
   function showStatus() {
     if (performance.now() - lastSeen < 12000) return;
+    allowScoring(false);
     setRoomStatus(relayReady ? 'Waiting for the host…' : 'Connecting to the room…');
   }
 
   function receive(state) {
     if (state?.type !== 'cups-state' || state.revision <= revision) return;
     revision = state.revision;
+    round = state.round;
     lastSeen = performance.now();
     timerChime.observe(state.round, state.inPlay && state.time > 0, state.timedOut === true);
     setRoomStatus('Live display');
@@ -287,9 +308,14 @@ function startCupsDisplay() {
     get('display-difficulty').textContent = mode.label + ' · ' + mode.cups + ' cups';
     const status = state.round ? state.status : 'Waiting for the host to start.';
     if (get('round-status').textContent !== status) get('round-status').textContent = status;
+    const canScore = state.displayScoring === true && state.inPlay;
+    allowScoring(canScore);
     teamKeys.forEach((key, index) => {
-      get('name-' + key).textContent = state.teams[index].name;
-      get('score-' + key).textContent = state.teams[index].points;
+      const team = state.teams[index];
+      get('name-' + key).textContent = team.name;
+      get('score-' + key).textContent = team.points;
+      const label = canScore ? team.name + ' finished first. Score ' : team.name + ', score ';
+      scoreButtons[index].setAttribute('aria-label', label + team.points);
     });
     deadline = state.inPlay && state.time !== null ? performance.now() + state.time : null;
     nextAt = Number.isFinite(state.nextIn) ? performance.now() + state.nextIn : null;
@@ -300,6 +326,11 @@ function startCupsDisplay() {
   const room = openDisplayRoom('quick-cups', id, secret, false, receive, ready => {
     relayReady = ready;
     showStatus();
+  });
+  scoreButtons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      if (!button.disabled) room.send({type: 'cups-award', round, team: teamKeys[index]});
+    });
   });
   const announce = () => {
     room.send({type: 'cups-ready'});
