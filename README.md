@@ -8,7 +8,7 @@ Choose **Ground Games** from the game menu and tap **+1** beside a team to recor
 
 To play structured rounds in **Ground Games**, use **Start round**, **Stop round**, or **Restart round**. Turn on the countdown for timed rounds. You can also enable automatic rounds after time runs out or let players score from the shared display.
 
-In **Extra Points**, choose a bonus challenge or press **Random challenge**. Tap **+1** for a team that completes it. Choose **No challenge** to add points without a challenge.
+In **Extra Points**, choose Egyptian Arabic or English for bonus challenges. Pick a challenge or use the random button, then tap **+1** for a team that completes it. Choose **No challenge** to add points without a challenge.
 
 The score display shows zero for every team until you press **Finish race** on the Scoreboard. The display then counts up team totals and reveals the winner with confetti. Tap **Enable sound** on the display before finishing to hear drums and a heartbeat during the count, followed by the winner music.
 
