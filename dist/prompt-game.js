@@ -52,7 +52,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
     const displayScoring = get('display-scoring');
     const state = {
       round: 0, status: '', phase: 'ready',
-      teams: gameNightScores.read().slice(0, teamIndexes.length)
+      teams: gameNightScores.read(gameId).slice(0, teamIndexes.length)
     };
     let deadline;
     let nextAt;
@@ -159,7 +159,7 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       tick();
       if (state.phase !== 'running') return;
       const team = state.teams[index];
-      team.points = gameNightScores.addPoints(index, 1);
+      team.points = gameNightScores.addPoints(index, 1, gameId);
       beginRound();
     }
 
@@ -185,8 +185,8 @@ function startPromptGame({id: gameId, prefix, privatePrompt, action, prompts}) {
       });
       refresh();
     }
-    syncTeams(gameNightScores.read());
-    gameNightScores.subscribe(syncTeams);
+    syncTeams(gameNightScores.read(gameId));
+    gameNightScores.subscribe(syncTeams, gameId);
 
     get('create').addEventListener('click', () => {
       if (!window.crypto?.randomUUID || !crypto.subtle) {

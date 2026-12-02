@@ -2,6 +2,10 @@
 
 const totals = document.getElementById('totals');
 const addTeam = document.getElementById('add-team');
+const resetScores = document.getElementById('reset-scores');
+const winner = document.getElementById('overall-winner');
+const gameHead = document.getElementById('game-score-head');
+const gameBody = document.getElementById('game-score-body');
 const rows = [];
 let room;
 let revision = 0;
@@ -55,13 +59,46 @@ function render(teams) {
     row.plus.setAttribute('aria-label', 'Add one point to ' + team.name);
   });
   addTeam.disabled = teams.length >= 4;
+  const highest = Math.max(...teams.map(team => team.points));
+  const leaders = teams.filter(team => team.points === highest).map(team => team.name);
+  winner.textContent = highest === 0 ? 'No points yet' : leaders.length === 1
+    ? 'Overall leader: ' + leaders[0] + ' (' + highest + ')'
+    : 'Tied for first: ' + leaders.join(', ') + ' (' + highest + ' each)';
+  renderBreakdown(teams);
   room?.send(snapshot(teams));
+}
+
+function renderBreakdown(teams) {
+  const header = document.createElement('tr');
+  header.append(cell('th', 'Game', 'col'));
+  teams.forEach(team => header.append(cell('th', team.name, 'col')));
+  gameHead.replaceChildren(header);
+  const categories = [...gameNightScores.games, {id: 'manual', name: 'Manual adjustments'}];
+  const rows = categories.map(category => {
+    const row = document.createElement('tr');
+    row.append(cell('th', category.name, 'row'));
+    gameNightScores.read(category.id).forEach(team => row.append(cell('td', team.points)));
+    return row;
+  });
+  gameBody.replaceChildren(...rows);
+}
+
+function cell(tag, text, scope) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (scope) element.scope = scope;
+  return element;
 }
 
 addTeam.addEventListener('click', () => {
   gameNightScores.addTeam();
   render(gameNightScores.read());
   rows.at(-1).input.focus();
+});
+resetScores.addEventListener('click', () => {
+  if (!window.confirm('Reset all game scores and manual points to zero? Team names will be kept.')) return;
+  gameNightScores.reset();
+  render(gameNightScores.read());
 });
 gameNightScores.subscribe(render);
 render(gameNightScores.read());

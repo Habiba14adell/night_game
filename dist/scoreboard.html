@@ -8,14 +8,22 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js"></script>
   <script defer src="relay.js?v=2"></script>
   <script defer src="team-wheel-room.js?v=2"></script>
-  <script defer src="score-store.js"></script>
-  <script defer src="scoreboard.js?v=2"></script>
+  <script defer src="score-store.js?v=2"></script>
+  <script defer src="scoreboard.js?v=3"></script>
   <style>
     .totals { max-width: 650px; margin-inline: auto; }
     .totals .team { padding: 12px; }
     .totals #add-team { margin-top: 12px; }
     .score-note { margin-top: 0; }
     .score-display { margin-top: 16px; }
+    .score-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .score-actions #add-team { margin: 0; }
+    .score-breakdown { margin-top: 16px; }
+    .score-table-wrap { overflow-x: auto; }
+    .score-breakdown table { width: 100%; border-collapse: collapse; }
+    .score-breakdown th, .score-breakdown td { padding: 8px; border-bottom: 1px solid var(--border); text-align: start; }
+    .score-breakdown td { font-variant-numeric: tabular-nums; }
+    #overall-winner { color: var(--lime); font-weight: 750; }
   </style>
 </head>
 <body>
@@ -23,10 +31,20 @@
   <header><a class="brand" href="../">◆ Game Night No Chill</a></header>
   <h1>Game Night <em>Scoreboard</em></h1>
   <section class="totals" aria-labelledby="scores-heading">
-    <h2 id="scores-heading">Team totals</h2>
-    <p class="score-note">Points from games you host in this browser appear here. Use + and − to adjust the totals.</p>
+    <h2 id="scores-heading">Overall scores</h2>
+    <p id="overall-winner" role="status"></p>
+    <p class="score-note">Overall scores combine game points and manual adjustments. Use + and − to adjust the totals.</p>
     <div id="totals" class="scores"></div>
-    <button id="add-team" type="button">Add team</button>
+    <div class="score-actions"><button id="add-team" type="button">Add team</button><button id="reset-scores" class="secondary" type="button">Reset scores</button></div>
+  </section>
+  <section class="totals score-breakdown" aria-labelledby="breakdown-heading">
+    <h2 id="breakdown-heading">Scores by game</h2>
+    <div class="score-table-wrap">
+      <table aria-labelledby="breakdown-heading">
+        <thead id="game-score-head"></thead>
+        <tbody id="game-score-body"></tbody>
+      </table>
+    </div>
   </section>
   <section class="totals score-display" aria-labelledby="display-heading">
     <h2 id="display-heading">Score display</h2>

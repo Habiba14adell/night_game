@@ -66,6 +66,7 @@ function setRoomStatus(text) {
 }
 
 function startCupsHost(next) {
+  const scoreScope = 'quick-cups';
   const stop = get('stop-stack');
   const difficulty = get('cups-difficulty');
   const timerOption = get('use-timer');
@@ -153,7 +154,7 @@ function startCupsHost(next) {
   function awardPoint(team) {
     refreshTime();
     if (!inPlay) return;
-    team.points = gameNightScores.addPoints(team.index, 1);
+    team.points = gameNightScores.addPoints(team.index, 1, scoreScope);
     team.score.value = team.points;
     beginRound();
   }
@@ -183,8 +184,8 @@ function startCupsHost(next) {
       awardPoint(team);
     });
   });
-  syncTeams(gameNightScores.read());
-  gameNightScores.subscribe(syncTeams);
+  syncTeams(gameNightScores.read(scoreScope));
+  gameNightScores.subscribe(syncTeams, scoreScope);
   displayScoring.addEventListener('change', broadcast);
 
   difficulty.addEventListener('change', () => {

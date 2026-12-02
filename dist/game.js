@@ -60,6 +60,7 @@ function teamRow(tag = 'div') {
 }
 
 function startHost() {
+  const scoreScope = 'stop-its-complete';
   const teams = [];
   const updateScores = [];
   const scoringOption = get('allow-display-scoring');
@@ -106,7 +107,7 @@ function startHost() {
 
   function changeScore(index, delta) {
     const team = teams[index];
-    team.score = gameNightScores.addPoints(index, delta);
+    team.score = gameNightScores.addPoints(index, delta, scoreScope);
     updateScores[index]();
     if (delta > 0 && round.number && !round.stopped && currentTime() > 0) beginRound();
     else broadcast();
@@ -143,7 +144,7 @@ function startHost() {
   function addTeam() {
     if (teams.length >= maxTeams) return;
     const index = teams.length;
-    const saved = gameNightScores.read()[index];
+    const saved = gameNightScores.read(scoreScope)[index];
     const team = { name: saved.name, score: saved.points };
     teams.push(team);
     const row = teamRow();
@@ -194,11 +195,11 @@ function startHost() {
   }
   addTeamButton.addEventListener('click', () => {
     gameNightScores.addTeam();
-    syncTeams(gameNightScores.read());
+    syncTeams(gameNightScores.read(scoreScope));
     get('scores').lastElementChild?.querySelector('input')?.focus();
   });
-  syncTeams(gameNightScores.read());
-  gameNightScores.subscribe(syncTeams);
+  syncTeams(gameNightScores.read(scoreScope));
+  gameNightScores.subscribe(syncTeams, scoreScope);
 
   durationInput.addEventListener('input', refresh);
   autoStart.addEventListener('change', refresh);
