@@ -3,6 +3,8 @@
 const totals = document.getElementById('totals');
 const addTeam = document.getElementById('add-team');
 const resetScores = document.getElementById('reset-scores');
+const finishRace = document.getElementById('finish-race');
+const finishStatus = document.getElementById('finish-status');
 let winner = document.getElementById('overall-winner');
 let combinedPoints = document.getElementById('combined-points');
 const gameHead = document.getElementById('game-score-head');
@@ -12,7 +14,7 @@ let room;
 let revision = 0;
 
 function snapshot(teams) {
-  return {type: 'scoreboard-state', revision: ++revision, teams};
+  return {type: 'scoreboard-state', revision: ++revision, teams, finish: gameNightScores.finishedRace?.(teams)};
 }
 
 function makeRow(index) {
@@ -60,6 +62,11 @@ function render(teams) {
     row.plus.setAttribute('aria-label', 'Add one point to ' + team.name);
   });
   addTeam.disabled = teams.length >= 4;
+  if (finishRace) finishRace.disabled = teams.every(team => team.points === 0);
+  if (finishStatus) {
+    finishStatus.hidden = !gameNightScores.finishedRace?.(teams);
+    if (!finishStatus.hidden) finishStatus.textContent = 'Race finished. The score display is revealing the result.';
+  }
   renderStandings(teams);
   renderBreakdown(teams);
   room?.send(snapshot(teams));
@@ -127,6 +134,12 @@ resetScores.addEventListener('click', () => {
   if (!window.confirm('Reset all game scores and manual points to zero? Team names will be kept.')) return;
   gameNightScores.reset();
   render(gameNightScores.read());
+});
+finishRace?.addEventListener('click', () => {
+  const teams = gameNightScores.read();
+  if (teams.every(team => team.points === 0)) return;
+  gameNightScores.finishRace(teams);
+  render(teams);
 });
 gameNightScores.subscribe(render);
 render(gameNightScores.read());

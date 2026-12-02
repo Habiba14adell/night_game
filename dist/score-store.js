@@ -5,6 +5,7 @@ const gameNightScores = (() => {
   const pointsPrefix = prefix + 'point:';
   const gamePointsPrefix = prefix + 'game-point:';
   const resetKey = prefix + 'reset-at';
+  const finishKey = prefix + 'finish';
   const games = [
     {id: 'stop-its-complete', name: 'Stop! It’s Complete'},
     {id: 'quick-cups', name: 'Quick Cups Stack'},
@@ -80,11 +81,15 @@ const gameNightScores = (() => {
 
   function rename(index, name) {
     set(prefix + 'name:' + index, name.trim().slice(0, 24));
+    clearFinish();
   }
 
   function addTeam() {
     const count = read().length;
-    if (count < 4) set(prefix + 'count', count + 1);
+    if (count < 4) {
+      set(prefix + 'count', count + 1);
+      clearFinish();
+    }
   }
 
   function addPoints(index, points, scope = 'manual') {
@@ -93,11 +98,30 @@ const gameNightScores = (() => {
     const id = crypto.randomUUID();
     const eventPrefix = scope === 'manual' ? pointsPrefix : gamePointsPrefix + scope + ':';
     set(eventPrefix + index + ':' + time + ':' + id, points);
+    clearFinish();
     return read(scope === 'manual' ? 'overall' : scope)[index].points;
   }
 
   function reset() {
     set(resetKey, performance.timeOrigin + performance.now());
+    clearFinish();
+  }
+
+  function clearFinish() {
+    if (get(finishKey)) set(finishKey, '');
+  }
+
+  function finishRace(teams) {
+    set(finishKey, JSON.stringify({id: crypto.randomUUID(), teams}));
+  }
+
+  function finishedRace(teams) {
+    try {
+      const result = JSON.parse(get(finishKey) || 'null');
+      return result && JSON.stringify(result.teams) === JSON.stringify(teams) ? result.id : null;
+    } catch {
+      return null;
+    }
   }
 
   function subscribe(callback, scope) {
@@ -116,5 +140,5 @@ const gameNightScores = (() => {
     return {total, leaders, label};
   }
 
-  return {read, rename, addTeam, addPoints, subscribe, reset, games, summarize};
+  return {read, rename, addTeam, addPoints, subscribe, reset, games, summarize, finishRace, finishedRace};
 })();

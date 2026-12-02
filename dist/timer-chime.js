@@ -18,22 +18,22 @@ const timerChime = (() => {
     return enabled;
   }
 
-  function play() {
+  function play(frequencies, spacing, length, volume) {
     const start = audio.currentTime;
-    [660, 880, 1100].forEach((frequency, index) => {
-      const at = start + index * .22;
+    frequencies.forEach((frequency, index) => {
+      const at = start + index * spacing;
       const note = audio.createOscillator();
       const gain = audio.createGain();
       note.type = 'sine';
       note.frequency.value = frequency;
       gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(.55, at + .025);
-      gain.gain.exponentialRampToValueAtTime(.001, at + .21);
+      gain.gain.linearRampToValueAtTime(volume, at + .025);
+      gain.gain.exponentialRampToValueAtTime(.001, at + length - .01);
       note.connect(gain);
       gain.connect(audio.destination);
       note.onended = () => { note.disconnect(); gain.disconnect(); };
       note.start(at);
-      note.stop(at + .22);
+      note.stop(at + length);
     });
   }
 
@@ -44,7 +44,11 @@ const timerChime = (() => {
     }
     const shouldPlay = expired && armedRound === round && enabled && audio?.state === 'running';
     armedRound = undefined;
-    if (shouldPlay) play();
+    if (shouldPlay) play([660, 880, 1100], .22, .22, .55);
+  }
+
+  function celebrate() {
+    if (enabled && audio?.state === 'running') play([523.25, 659.25, 783.99, 1046.5, 1318.51], .17, .28, .45);
   }
 
   function bind(button) {
@@ -58,5 +62,5 @@ const timerChime = (() => {
     });
   }
 
-  return {enable, observe, bind};
+  return {enable, observe, bind, celebrate};
 })();
