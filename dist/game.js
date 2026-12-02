@@ -54,46 +54,35 @@ function teamRow() {
 
 function startHost() {
   const teams = [{ name: 'Team 1', score: 0 }, { name: 'Team 2', score: 0 }];
-  const displays = new Set();
   const durationInput = get('duration');
   const selectedDuration = () => durationInput.validity.valid ? durationInput.valueAsNumber * 1000 : defaultDuration;
   let round = { number: 0 };
   let deadline = 0;
   let stoppedTime = 0;
   let localChannel;
-  const localDisplays = new Map();
-  let roomReady = false;
+  let relay;
+  let relayReady = false;
+  let sequence = 0;
+  const displays = new Map();
   let lastSecond;
   const currentTime = () => !round.number ? selectedDuration() : round.stopped ? stoppedTime : remaining(deadline);
-  const snapshot = () => ({ type: 'round-state', round, teams, time: currentTime() });
+  const snapshot = () => ({ type: 'round-state', sequence: ++sequence, round, teams, time: currentTime() });
 
   function roomStatus() {
-    const count = displays.size + localDisplays.size;
+    const count = displays.size;
     if (count) {
       setConnection(count === 1 ? '1 display connected' : count + ' displays connected');
-    } else if (roomReady) {
+    } else if (relayReady) {
       setConnection('Room ready. Open the link on your other screen.');
-    } else if (window.Peer) {
-      setConnection('Ready in this browser. Connecting the room for other devices…');
     } else {
-      setConnection('Room ready for another tab in this browser.');
-    }
-  }
-
-  function send(connection, state) {
-    try {
-      if (connection.open) connection.send(state);
-    } catch {
-      displays.delete(connection);
-      connection.close();
-      roomStatus();
+      setConnection('Waiting for the relay. A tab in this browser can still join.');
     }
   }
 
   function broadcast() {
     const state = snapshot();
     localChannel?.postMessage(state);
-    displays.forEach(connection => send(connection, state));
+    relay?.send(state);
   }
 
   function refresh() {
@@ -169,88 +158,43 @@ function startHost() {
   });
 
   get('create').addEventListener('click', () => {
-    if (!window.crypto?.randomUUID || (!window.Peer && !window.BroadcastChannel)) {
-      setConnection('Room service unavailable. Open the site over HTTPS in a current browser.');
+    if (!window.crypto?.randomUUID || !window.crypto.subtle) {
+      setConnection('Open the site over HTTPS in a current browser to create a room.');
       return;
     }
-    const create = get('create');
-    create.disabled = true;
     const id = crypto.randomUUID();
     const secret = crypto.randomUUID();
-    function showRoom() {
-      const url = new URL(displayPage);
-      url.hash = id + '.' + secret;
-      get('link').value = url.href;
-      get('open-display').href = url.href;
-      create.hidden = true;
-      get('share').hidden = get('controls').hidden = false;
+    const url = new URL(displayPage);
+    url.hash = id + '.' + secret;
+    get('link').value = url.href;
+    get('open-display').href = url.href;
+    get('create').hidden = true;
+    get('share').hidden = get('controls').hidden = false;
+
+    function joined(message, transport) {
+      if (message?.type !== 'display-ready' || typeof message.id !== 'string' || message.id.length !== 36) return;
+      displays.set(message.id, performance.now());
+      transport?.send(snapshot());
       roomStatus();
     }
+
     localChannel = openLocalChannel(id, secret);
     if (localChannel) {
-      localChannel.onmessage = ({data}) => {
-        if (data?.type !== 'display-ready') return;
-        localDisplays.set(data.id, performance.now());
-        localChannel.postMessage(snapshot());
-        roomStatus();
-      };
-      setInterval(() => {
-        const cutoff = performance.now() - 8000;
-        for (const [display, seen] of localDisplays) {
-          if (seen < cutoff) localDisplays.delete(display);
-        }
-        roomStatus();
-      }, 2000);
-      showRoom();
+      const local = {send: state => localChannel.postMessage(state)};
+      localChannel.onmessage = ({data}) => joined(data, local);
     }
-    if (!window.Peer) return;
-    if (!localChannel) setConnection('Creating room…');
-    const peer = new Peer(id);
-    peer.on('open', () => {
-      roomReady = true;
-      showRoom();
-    });
-
-    peer.on('connection', connection => {
-      if (connection.metadata?.secret !== secret) {
-        connection.close();
-        return;
-      }
-      connection.on('open', () => {
-        displays.add(connection);
-        send(connection, snapshot());
-        roomStatus();
-      });
-      const remove = () => {
-        displays.delete(connection);
-        roomStatus();
-      };
-      connection.on('close', remove);
-      connection.on('error', () => {
-        remove();
-        connection.close();
-      });
-    });
-
-    let reconnectTimer;
-    function reconnect() {
-      roomReady = false;
+    relay = openRoomRelay(id, secret, true, message => joined(message, relay), ready => {
+      relayReady = ready;
       roomStatus();
-      clearTimeout(reconnectTimer);
-      reconnectTimer = setTimeout(() => {
-        if (peer.disconnected && !peer.destroyed) peer.reconnect();
-      }, 2000);
-    }
-    peer.on('disconnected', reconnect);
-    peer.on('error', () => {
-      if (peer.disconnected && !peer.destroyed && create.hidden) {
-        reconnect();
-      } else if (!create.hidden) {
-        peer.destroy();
-        create.disabled = false;
-        setConnection('Couldn’t create the room. Try again.');
-      }
     });
+    roomStatus();
+    setInterval(() => {
+      const cutoff = performance.now() - 12000;
+      for (const [display, seen] of displays) {
+        if (seen < cutoff) displays.delete(display);
+      }
+      roomStatus();
+    }, 3000);
   });
 
   get('copy').addEventListener('click', async () => {
@@ -285,18 +229,24 @@ function startDisplay() {
     row.append(name, score);
     return { name, score };
   });
-  let peer;
-  let timeout;
   let round;
   let time = defaultDuration;
   let deadline;
-  let lastLocalState = -Infinity;
+  let lastSequence = 0;
+  let lastState = -Infinity;
+  let relayReady = false;
   const localChannel = openLocalChannel(id, secret);
-  const localId = window.crypto?.randomUUID();
+  const hello = {type: 'display-ready', id: crypto.randomUUID()};
+  if (localChannel) localChannel.onmessage = ({data}) => receive(data);
+  const relay = openRoomRelay(id, secret, false, receive, ready => {
+    relayReady = ready;
+    connectionStatus();
+  });
 
   function receive(state) {
-    if (state?.type !== 'round-state') return;
-    clearTimeout(timeout);
+    if (state?.type !== 'round-state' || !Number.isSafeInteger(state.sequence) || state.sequence <= lastSequence) return;
+    lastSequence = state.sequence;
+    lastState = performance.now();
     retry.hidden = true;
     setConnection('Live display');
     round = state.round;
@@ -309,77 +259,30 @@ function startDisplay() {
     paint();
   }
 
-  function announce() {
-    localChannel?.postMessage({type: 'display-ready', id: localId});
-  }
-
-  if (localChannel) {
-    localChannel.onmessage = ({data}) => {
-      if (data?.type !== 'round-state') return;
-      lastLocalState = performance.now();
-      const previous = peer;
-      peer = undefined;
-      previous?.destroy();
-      receive(data);
-    };
-    announce();
-    setInterval(announce, 2000);
-  }
-
   function paint() {
     if (round) renderRound(round, deadline === undefined ? time : remaining(deadline));
   }
 
-  function connect() {
-    if (peer || performance.now() - lastLocalState < 7000) return;
-    announce();
-    if (!window.Peer) {
-      setConnection('Room service unavailable. Reload the display page to try again.');
-      return;
-    }
-    retry.hidden = true;
-    setConnection('Connecting to the room…');
-    const client = new Peer(crypto.randomUUID());
-    peer = client;
-
-    function disconnected(error) {
-      if (peer !== client) return;
-      clearTimeout(timeout);
-      peer = undefined;
-      client.destroy();
-      setConnection(error?.type === 'peer-unavailable'
-        ? 'Room unavailable. Keep the host page open and check that this is its current link.'
-        : 'Couldn’t reach the host. Keep its page open and try the same Wi-Fi.');
-      retry.hidden = false;
-    }
-
-    timeout = setTimeout(disconnected, 22000);
-    client.on('error', disconnected);
-    client.on('open', () => {
-      const connection = client.connect(id, {
-        metadata: { secret }, serialization: 'json', reliable: true
-      });
-      if (!connection) {
-        disconnected();
-        return;
-      }
-      connection.on('close', disconnected);
-      connection.on('error', disconnected);
-      connection.on('data', state => {
-        if (peer === client) receive(state);
-      });
-    });
+  function connectionStatus() {
+    if (performance.now() - lastState < 12000) return;
+    setConnection(relayReady ? 'Waiting for the host. Keep its room page open.' : 'Connecting to the room relay.');
   }
 
-  retry.addEventListener('click', connect);
-  if (localChannel) setTimeout(connect, 750);
-  else connect();
+  function announce() {
+    localChannel?.postMessage(hello);
+    relay?.send(hello);
+    connectionStatus();
+  }
+
+  retry.addEventListener('click', announce);
+  setTimeout(() => {
+    if (!Number.isFinite(lastState)) retry.hidden = false;
+  }, 8000);
+  announce();
   setInterval(() => {
-    if (Number.isFinite(lastLocalState) && performance.now() - lastLocalState >= 7000) {
-      lastLocalState = -Infinity;
-      connect();
-    }
-  }, 2000);
+    announce();
+    if (performance.now() - lastState >= 12000) retry.hidden = false;
+  }, 3000);
   setInterval(paint, 150);
 }
 
