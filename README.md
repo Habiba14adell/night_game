@@ -1,6 +1,6 @@
-# Game Night: No Chill
+# Game Night No Chill
 
-[Open Game Night: No Chill](https://habiba14adell.github.io/night_game/index.html)
+[Open Game Night No Chill](https://habiba14adell.github.io/night_game/index.html)
 
 ## Scoreboard
 
